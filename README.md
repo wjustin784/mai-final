@@ -1,88 +1,168 @@
-# Which failures do multimodal interventions actually fix?
+# Multimodal intervention 到底修好了什麼？
 
-Baseline + three inference-time interventions (PAI, VTI, VCD) on one shared backbone,
-Qwen2.5-VL-7B-Instruct, over three benchmarks. Covers data, model and interventions.
-LLM-based error classification is **not** implemented yet; the output files already hold what it needs.
+MAI Final Project，Group 23
 
-## Run
+我們在同一個 model（Qwen2.5-VL-7B-Instruct）上，比較 **baseline** 和三種不重新訓練的 intervention：**PAI、VTI、VCD**。重點不是誰分數高，而是每種方法**修好了哪些題、又弄壞了哪些題**。
+
+| 步驟 | 狀態 |
+|---|---|
+| 1. Dataset loading（3 個） | 完成 |
+| 2. Model loading，串接後直接跑 benchmark | 完成 |
+| 3. Baseline + 3 種 intervention | 完成，12 組各 300 題 |
+| 4. 用 API 把錯誤分類 | **還沒做**，[從這裡接](#還沒做的錯誤分類) |
+
+**想看結果**：讀下一節就好。**想看某一題的回答**：看[第 2 節](#2-看每一題的回答不需要-gpu)。**想自己跑**：看[第 3 節](#3-自己跑)。
+
+## 1. 結果
+
+每組 300 題，四種方法答的是同一批題目。
+
+| Dataset | 方法 | 正確率 | 修好 | 弄壞 | 淨變化 | p 值 | 寫到長度上限 |
+|---|---|---|---|---|---|---|---|
+| **VisualPuzzles**（綜合推理） | baseline | 30.0% | – | – | – | – | 3.0% |
+| | PAI | 34.7% | 53 | 39 | +14 | 0.175 | 3.7% |
+| | VCD | 32.7% | 55 | 47 | +8 | 0.488 | 2.0% |
+| | VTI | 25.0% | 37 | 52 | −15 | 0.137 | 6.0% |
+| **Do-You-See-Me**（純感知） | baseline | 39.7% | – | – | – | – | 5.0% |
+| | PAI | 33.7% | 30 | 48 | −18 | 0.054 | 3.3% |
+| | VCD | 36.7% | 25 | 34 | −9 | 0.298 | 4.3% |
+| | VTI | 32.7% | 34 | 55 | −21 | 0.033 | 9.3% |
+| **MathVision**（視覺數學） | baseline | 23.3% | – | – | – | – | 5.3% |
+| | PAI | 22.7% | 35 | 37 | −2 | 0.906 | 2.3% |
+| | VCD | 27.0% | 37 | 26 | +11 | 0.207 | 3.7% |
+| | VTI | 20.0% | 33 | 43 | −10 | 0.302 | 9.0% |
+
+**欄位說明**
+
+- **修好**：baseline 答錯，用了這個方法後答對的題數。**弄壞**：反過來。**淨變化** = 修好 − 弄壞。
+- **p 值**：McNemar 檢定。如果方法其實沒有幫助也沒有傷害，會看到這麼懸殊（或更懸殊）的修好／弄壞比例的機率。
+- **寫到長度上限**：回答寫滿 1024 tokens 還沒結束，通常是一直重複。這些題算答錯。
+
+**可以說的**
+
+1. **沒有任何方法顯著提升正確率。** 最小的 p 值是 VTI 在 Do-You-See-Me 的 0.033（變差），但我們做了 9 次比較，校正後（門檻約 0.0056）也不顯著。
+2. **淨變化小，不代表方法沒作用。** PAI 在 MathVision 的淨變化只有 −2，實際上翻動了 72 題（修好 35、弄壞 37）。只看正確率會完全錯過這件事，這也是 proposal RQ4 的重點。
+
+**只能當線索的**
+
+- 三種方法在純感知題（Do-You-See-Me）都沒有變好，數字都偏低。這和 v5 的 H1（這幾類方法會改善 See）方向不同，值得追。
+- VTI 在三個 dataset 的淨變化都是負的。它的強度是我們調低過的，見[第 5 節](#5-寫報告前要知道的事)。
+
+**現在還不能說的**：某方法修好的是「感知」還是「推理」。那要等錯誤分類或 v5 的 probe 做完。
+
+## 2. 看每一題的回答（不需要 GPU）
+
+所有回答都在 `results/`，不用重跑。`show.py` 只用到 Python 內建套件：
 
 ```bash
-pip install -r requirements.txt           # Python 3.11, one 24 GB GPU
-python -m unittest tests.test_cpu         # no GPU needed
-python -m tests.check_gpu                 # checks on the real model
+python show.py visualpuzzles                          # 每種方法修好／弄壞了哪些題
+python show.py visualpuzzles --method pai --fixed     # 列出 PAI 修好的題（--broke 是弄壞的）
+python show.py mathvision mathvision_59               # 某一題：四種方法的完整回答
+python show.py mathvision mathvision_59 --image q.png # 同時存下題目的圖（要先裝 requirements.txt）
 
-bash run_all.sh 300                       # 3 datasets x 4 methods, 300 questions each
-python run.py --dataset mathvision --method baseline pai --limit 50
-python run.py --dataset mathvision --method vcd --set vcd.alpha=0.5 --tag vcd_a0.5
-python summarize.py --by category
+python summarize.py                                   # 重新產生上面的結果表
+python summarize.py --by category                     # 依題型細分（每格題數少，別過度解讀）
 ```
 
-Models and data download automatically. Re-running a command resumes it. `--limit` takes a
-proportional stratified subset, and smaller limits are subsets of larger ones, so a run can be extended.
+Dataset 名稱：`visualpuzzles`、`doyouseeme`、`mathvision`。
 
-## Layout
+原始檔是 `results/<dataset>/<方法>.jsonl`，一行一題：
 
-| File | Content |
+| 欄位 | 意思 |
 |---|---|
-| `configs/default.yaml` | all settings; override with `--set a.b=value` |
-| `mmdiag/data.py` | dataset loaders -> common `Item`; add one with `@register('name')` |
-| `mmdiag/model.py` | model loading, prompt templates, batching |
-| `mmdiag/decode.py` | the greedy decoding loop every method shares |
-| `mmdiag/interventions/` | `base.py` (= baseline), `pai.py`, `vti.py`, `vcd.py` |
-| `mmdiag/scoring.py` | rule-based answer extraction and matching |
-| `run.py`, `summarize.py` | run; accuracy + fixed/broken table |
-| `rescore.py` | re-apply scoring to saved responses without the GPU |
+| `id`, `question`, `options`, `prompt` | 題號、題目、選項、實際送進 model 的文字 |
+| `answer` / `extracted` | 正確答案／從回答抓出的答案（抓不到是 `null`） |
+| `correct` | 是否答對 |
+| `response` | model 的完整回答，包含推理過程 |
+| `truncated`, `n_tokens`, `sec` | 是否寫到長度上限、長度、平均每題秒數 |
+| `meta` | 題型、難度等 |
 
-## Datasets
+旁邊的 `<方法>.config.json` 是那次執行的完整設定。
 
-| Name | Source | Size | Axis |
-|---|---|---|---|
-| `visualpuzzles` | neulab/VisualPuzzles | 1168 | mixed reasoning |
-| `doyouseeme` | microsoft/Do-You-See-Me | 2613 | pure perception (See) |
-| `mathvision` | MathLLMs/MathVision, testmini | 304 | visual math |
+## 3. 自己跑
 
-Not included: RD-Bench (the paper only says it will be released; no download found) and VisualFLIP
-(its Hugging Face repo refuses anonymous access). Checked 2026-12-16.
+需要 Python 3.11 和一張 24 GB 的 GPU（實測最高用 19 GB）。Model（約 16 GB）和 dataset 會自動下載。
 
-**Do-You-See-Me has skewed answers.** All 80 `3D_visual_form_constancy` items are "No", and 358 of 408
-`color_and_shape_disambiguation` items are "1". `summarize.py` prints the accuracy of always guessing
-the most common answer per category; compare against it before calling a gain "better perception".
+```bash
+pip install -r requirements.txt
 
-## Methods
+python -m unittest tests.test_cpu          # 幾秒，不需要 GPU
+python -m tests.check_gpu                  # 確認 model 和三種方法在你的機器上正常
 
-| | What it does | Defaults |
+# 先跑一小批試試。--out 換資料夾，才不會動到 repo 裡的結果
+python run.py --dataset mathvision --method baseline pai --limit 20 --out results_test
+python summarize.py --results results_test
+
+# 完整的 3 × 4 組、每組 300 題；RTX 3090 約 6 小時
+bash run_all.sh 300 --out results_full
+python summarize.py --results results_full
+```
+
+- **中斷了**：同樣的指令再下一次，會從停下的地方接著跑。
+- **想加題數**：把 `--limit` 調大即可，原本的題目會保留。題目依題型按比例抽樣。
+- **想改強度**：`--set` 改設定，`--tag` 取新名字，例如
+  `python run.py --dataset mathvision --method vcd --limit 300 --set vcd.alpha=0.5 --tag vcd_a0.5`
+- **第一次用 VTI** 會多花約 5 分鐘計算方向，之後會用 cache。
+
+## 4. Code 導覽
+
+```
+run.py                     主程式：載入資料和 model、套用方法、寫結果
+show.py                    看每一題的回答
+summarize.py               產生結果表
+rescore.py                 改了評分規則後，用存檔的回答重新評分（不需 GPU）
+configs/default.yaml       所有設定和超參數
+mmdiag/data.py             三個 dataset 的 loader
+mmdiag/model.py            載入 Qwen、組 prompt
+mmdiag/decode.py           四種方法共用的生成迴圈
+mmdiag/scoring.py          從回答抓出答案並比對
+mmdiag/interventions/      base.py（= baseline）、pai.py、vti.py、vcd.py
+tests/                     測試，以及選 VTI 強度用的 degeneration_sweep.py
+```
+
+| 方法 | 做法 | 強度設定 |
 |---|---|---|
-| PAI | raises last-position attention scores on image tokens, plus guidance against the image-free prompt | alpha 0.2, gamma 1.1, layers 2 to last |
-| VTI | shifts MLP outputs of the vision encoder and LLM along precomputed directions | alpha 0.9 image / **0.4 text**, 50 demos |
-| VCD | contrasts with logits from a diffusion-noised image | alpha 1, beta 0.1, step 500 |
+| **PAI** | 放大 model 對圖片 token 的 attention，再扣掉「沒看圖時」的預測 | alpha 0.2、gamma 1.1 |
+| **VTI** | 先算好「減少幻覺」的方向，再沿著它推動 model 每一層的內部狀態 | 圖片 0.9、文字 0.4 |
+| **VCD** | 把圖加上雜訊再預測一次，扣掉「看不清楚時也會說」的內容 | alpha 1、noise step 500 |
 
-These are re-implementations for Qwen. Differences from the official code to mention in the report:
+四種方法的 prompt、題目和生成方式完全相同，差別只在 intervention 本身。
 
-- Hyperparameters are the authors' LLaVA-1.5 defaults, **not tuned for Qwen**, with one exception:
-  **VTI `alpha_text` is 0.4 instead of 0.9**. At 0.9 Qwen's output collapses into repetition. Rule used:
-  keep the default unless output degenerates, then take the largest strength that does not. It was
-  applied on 48 items outside the evaluated 300 per dataset, without looking at accuracy
-  (`python -m tests.degeneration_sweep`). Answers that hit the 1024-token limit:
+**加 dataset**：在 `mmdiag/data.py` 寫一個回傳 `Item` list 的函式，加上 `@register('名稱')`。
+**加方法**：繼承 `interventions/base.py` 的 `Intervention`，在 `interventions/__init__.py` 的 `METHODS` 登記，並在 `configs/default.yaml` 加一段同名設定。
 
-  | baseline | PAI | VCD | VTI 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
-  |---|---|---|---|---|---|---|---|---|---|
-  | 1/48 | 1/48 | 2/48 | 1/48 | 2/48 | 7/48 | 18/48 | 36/48 | 44/48 | 48/48 |
+## 5. 寫報告前要知道的事
 
-  A random direction at 0.9 does not collapse the output (12-item check), so the cause is the estimated
-  direction at that strength, not steering as such.
-- Every method decodes greedily with no repetition penalty (VCD's official script samples, VTI's uses
-  beam search, and Qwen's own generation config sets a repetition penalty).
-- VTI visual directions are averaged over tokens. The official ones are per token position, which is
-  undefined when the number of image tokens varies.
-- VTI textual directions come from the unmodified model; the official script computes them with the
-  visual steering already on.
-- VCD noise is shared by the two identical temporal frames Qwen builds from a still image.
-- PAI has two parts. `--set pai.use_cfg=false` isolates the attention part.
+**VTI 的文字強度是 0.4，不是原作者的 0.9。** 用 0.9 時 Qwen 的輸出會整個壞掉，一直重複。我們的規則是：用原作者的預設值，除非輸出壞掉，那就取不會壞的最大強度。挑選時用的是正式 300 題以外的 48 題，而且**沒有看正確率**，避免對著 benchmark 調參。寫到長度上限的題數：
 
-## Output
+| baseline | PAI | VCD | VTI 0.3 | **0.4** | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 |
+|---|---|---|---|---|---|---|---|---|---|
+| 1/48 | 1/48 | 2/48 | 1/48 | **2/48** | 7/48 | 18/48 | 36/48 | 44/48 | 48/48 |
 
-`results/<dataset>/<tag>.jsonl`, one line per question: `question`, `options`, `prompt`, `answer`,
-full `response`, `extracted` (null if unparseable), `correct`, `truncated`, `n_tokens`, `sec`, `meta`.
-Get the image back by id: `{it.id: it for it in mmdiag.data.load_items('mathvision')}[id].image`.
+**其他超參數是原作者給 LLaVA-1.5 的預設值，沒有針對 Qwen 調過。** 所以結果只能說「這些設定在 Qwen 上的表現」，不能說方法本身沒用。
 
-`truncated` answers hit the token limit and count as wrong; look at that column before comparing accuracy.
+**Do-You-See-Me 的答案分布很偏。** 例如 `3D_visual_form_constancy` 全部 80 題的答案都是 No。每個題型都猜最常見的答案就有 46.0%，比 baseline 的 39.7% 還高。看到進步時，要先排除只是比較會猜。
+
+**和官方實作的差異**（三種方法都是為 Qwen 重寫的）：
+
+- 全部用 greedy decoding，沒有 repetition penalty。VCD 官方用 sampling，VTI 官方用 beam search。
+- VTI 的圖片方向改成對所有 token 取平均。官方是每個位置一個方向，但 Qwen 的圖片 token 數不固定，沒辦法照做。
+- VTI 的文字方向是在沒改動過的 model 上算的。官方是先套用圖片方向再算。
+- VCD 的雜訊在 Qwen 複製出來的兩個 frame 上相同，否則會互相抵銷。
+- PAI 其實包含兩個部分：attention 放大和 decoding 修正。用 `--set pai.use_cfg=false` 可以只看前者。
+
+**和 v5 spec 的差異**：
+
+- v5 的主要 model 是 LLaVA-1.5-7B，這裡先做 Qwen。
+- RD-Bench 和 VisualFLIP 還沒放進來，2026-12-16 查的時候都下載不到。
+- v5 的其他 intervention family、probe P1–P5 和強度 sweep 都還沒做。
+
+## 還沒做的：錯誤分類
+
+需要的資料都在 `results/` 裡，不用重跑 model。建議做法：
+
+1. 讀 `results/<dataset>/<方法>.jsonl`，挑 `correct` 是 `false` 的題。
+2. 用 `mmdiag.data.load_items('mathvision')` 拿回圖片，以 `id` 對應。
+3. 把圖片、`question`、`options`、`answer` 和 `response` 交給 API model，分成 slides 上的五類：Perception、Memory / Information Access、Evidence Utilization、Information Integration、Logical Reasoning。
+4. `truncated` 是 `true` 的題建議另外算一類，它們是沒寫完，不一定是推理錯。
+5. 先人工標一小批，確認 API 的分類可信再跑全部。

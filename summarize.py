@@ -7,6 +7,7 @@ import glob
 import json
 import os
 from collections import Counter, defaultdict
+from math import comb
 
 
 def load(path):
@@ -17,6 +18,12 @@ def load(path):
 def mean(xs):
     xs = list(xs)
     return sum(xs) / len(xs) if xs else float('nan')
+
+
+def mcnemar(fixed, broken):
+    """Exact two-sided p-value: could this fixed/broken split be a coin flip?"""
+    n = fixed + broken
+    return min(1.0, 2 * sum(comb(n, i) for i in range(min(fixed, broken) + 1)) / 2 ** n)
 
 
 def majority_rate(rows):
@@ -49,20 +56,21 @@ def main():
         base = runs.get('baseline')
         print(f'\n## {os.path.basename(folder[:-1])}  '
               f'(majority-answer guess: {majority_rate(list(next(iter(runs.values())).values())):.1%})')
-        print('| method | n | acc | fixed | broken | net | unparsed | truncated | tokens | sec/item |')
-        print('|---|---|---|---|---|---|---|---|---|---|')
+        print('| method | n | acc | fixed | broken | net | p | unparsed | truncated | tokens | sec/item |')
+        print('|---|---|---|---|---|---|---|---|---|---|---|')
         for name, run in runs.items():
             rows = list(run.values())
-            fixed = broken = net = '-'
+            fixed = broken = net = p = '-'
             if base and name != 'baseline':
                 shared = run.keys() & base.keys()
                 fixed = sum(run[i]['correct'] and not base[i]['correct'] for i in shared)
                 broken = sum(base[i]['correct'] and not run[i]['correct'] for i in shared)
                 net = f'{fixed - broken:+d}'
+                p = f'{mcnemar(fixed, broken):.3f}'
                 if shared != base.keys() or shared != run.keys():
                     net += f' (on {len(shared)} shared)'
             print(f"| {name} | {len(rows)} | {mean(r['correct'] for r in rows):.1%} | {fixed} | {broken} "
-                  f"| {net} | {mean(r['extracted'] is None for r in rows):.1%} "
+                  f"| {net} | {p} | {mean(r['extracted'] is None for r in rows):.1%} "
                   f"| {mean(r['truncated'] for r in rows):.1%} | {mean(r['n_tokens'] for r in rows):.0f} "
                   f"| {mean(r['sec'] for r in rows):.1f} |")
         if args.by:
