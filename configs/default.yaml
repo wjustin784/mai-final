@@ -1,0 +1,36 @@
+seed: 42
+
+model:
+  name: Qwen/Qwen2.5-VL-7B-Instruct
+  dtype: bfloat16
+  min_pixels: 200704     # 256 visual tokens (28*28 pixels each)
+  max_pixels: 1003520    # 1280 visual tokens
+
+prompt: cot              # cot | direct (templates in mmdiag/model.py)
+
+decode:                  # always greedy
+  max_new_tokens: 1024
+  batch_size: 8
+
+# Method hyperparameters are the authors' LLaVA-1.5 defaults, NOT tuned for Qwen.
+pai:
+  use_attn: true
+  alpha: 0.2             # attention amplification
+  start_layer: 2
+  end_layer: null        # null = last layer
+  use_cfg: true
+  gamma: 1.1             # guidance against the image-free prompt
+  beta: 0.1              # plausibility cutoff
+
+vcd:
+  alpha: 1.0
+  beta: 0.1
+  noise_step: 500
+
+vti:
+  alpha_image: 0.9
+  alpha_text: 0.4        # authors use 0.9, which destroys Qwen output (see README)
+  num_demos: 50
+  num_trials: 50         # random maskings per demo image
+  mask_ratio: 0.99
+  demo_max_pixels: 200704

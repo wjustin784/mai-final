@@ -1,0 +1,5 @@
+results_*/
+results/run.log
+*.tmp
+cache/
+__pycache__/
