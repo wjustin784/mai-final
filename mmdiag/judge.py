@@ -67,8 +67,16 @@ SCHEMA = {
 SCHEMA['required'] = list(SCHEMA['properties'])
 
 
+# For classifiers that only pick one option (Gemini Decision): the same rules, without the written fields.
+DECISION_INSTRUCTIONS = """The input shows a vision-language model's response to a visual question; the response \
+was marked wrong. Work out from the image why the reference answer is correct, read the response from the start, \
+check each visual claim against the image, and find the earliest mistake that leads to the wrong answer. Later \
+mistakes that only follow from it do not count. Which category is that earliest decisive mistake? A vague \
+response with no checkable visual fact is perception if the decisive visual fact is missing from it."""
+
+
 def prompt_version():
-    return hashlib.sha256((SYSTEM + json.dumps(SCHEMA)).encode()).hexdigest()[:12]
+    return hashlib.sha256((SYSTEM + json.dumps(SCHEMA) + DECISION_INSTRUCTIONS).encode()).hexdigest()[:12]
 
 
 def error_key(row):
@@ -117,14 +125,19 @@ def encode_image(image, min_pixels=400_000):
     return base64.standard_b64encode(buf.getvalue()).decode()
 
 
-def build_params(row, image_b64, model, effort):
-    """Request body. It never mentions the intervention, so the judge is blind to the method."""
+def case_text(row):
+    """The question, reference answer and response as the judge sees them. The method is never named, so
+    the judge is blind to it."""
     question = row['question']
     if row['options']:
         question += '\n' + '\n'.join(f'({c}) {o}' for c, o in zip('ABCDEFGHIJ', row['options']))
-    text = (f"<question>\n{question}\n</question>\n\n<reference_answer>{row['answer']}</reference_answer>\n\n"
+    return (f"<question>\n{question}\n</question>\n\n<reference_answer>{row['answer']}</reference_answer>\n\n"
             f"<answer_extracted_from_response>{row['extracted']}</answer_extracted_from_response>\n\n"
             f"<response>\n{row['response']}\n</response>")
+
+
+def build_params(row, image_b64, model, effort):
+    """Claude request body."""
     return {
         'model': model,
         'max_tokens': 16000,
@@ -132,5 +145,5 @@ def build_params(row, image_b64, model, effort):
         'output_config': {'effort': effort, 'format': {'type': 'json_schema', 'schema': SCHEMA}},
         'messages': [{'role': 'user', 'content': [
             {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': image_b64}},
-            {'type': 'text', 'text': text}]}],
+            {'type': 'text', 'text': case_text(row)}]}],
     }

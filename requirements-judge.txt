@@ -4,3 +4,4 @@ huggingface_hub
 pyarrow
 pillow
 pyyaml
+google-genai>=3.2   # Gemini judges; the Decisions API needs 3.2 or later

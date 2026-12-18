@@ -187,30 +187,46 @@ pip install -r requirements-judge.txt
 **人工標註（不需要 API，現在就能開始）**
 
 ```bash
-python label_errors.py sheet --n 100        # 產生 label_sheet.html，用瀏覽器打開
-python label_errors.py agree labels_amy.json labels_bob.json   # 兩個人的一致程度
-python label_errors.py agree labels_amy.json errors            # 人和 API 的一致程度
+python label_errors.py sheet --n 50         # 產生 label_sheet.html，用瀏覽器打開
+python label_errors.py agree labels_amy.json labels_bob.json                 # 兩個人的一致程度
+python label_errors.py agree labels_amy.json errors/gemini-4-hydrogen        # 人和某個 AI 的一致程度
 ```
 
 v5 第 9 節要求兩個人標同一批。標完按 Export 會下載 `labels_<名字>.json`。請各自標，不要先討論。
+之後想擴大，用 `--n 100` 重新產生即可：前 50 題相同，同一個瀏覽器標過的會保留。
 
-**API 分類（要付費）**
+**用 AI 分類**
 
-憑證由執行的人自己設定，`ant auth login` 或環境變數 `ANTHROPIC_API_KEY` 都可以。**不要把 key 寫進程式或 commit。**
+三個 model 可選，結果各自存在 `errors/<model>/`，不會混在一起：
+
+| `--model` | 費用 | 會給什麼 |
+|---|---|---|
+| `claude-opus-5-5`（預設） | 付費，batch 半價 | 類別、理由、引用原句、是否驗證過標準答案 |
+| `gemini-4-hydrogen` | 免費額度 | 同上（同一份指示和格式） |
+| `gemini-decision-2` | 免費額度 | 只有類別和機率，沒有理由 |
+
+憑證由執行的人自己設定：Claude 用 `ant auth login` 或 `ANTHROPIC_API_KEY`，Gemini 用 `GEMINI_API_KEY`（在 Google AI Studio 申請）。**不要把 key 寫進程式或 commit。** Gemini 免費版送出的內容 Google 可能拿去改進產品。
 
 ```bash
-python classify_errors.py --limit 10            # 只列出會送多少，不花錢
-python classify_errors.py --limit 10 --submit   # 先試 70 個，結束時會印出實際花費
-python label_errors.py agree labels_amy.json errors
-python classify_errors.py --submit              # 確認分類可信後再跑全部
-python error_table.py                           # 每種方法修好、引入了哪類錯誤
+# 1. 試跑：只分類標註頁上那 50 題，才能跟人比
+python classify_errors.py --sample 50                                   # 只列出會送多少，不花錢
+python classify_errors.py --sample 50 --submit                          # Claude，結束時印出實際花費
+python classify_errors.py --sample 50 --submit --model gemini-4-hydrogen
+python classify_errors.py --sample 50 --submit --model gemini-decision-2
+
+# 2. 比較：每個 AI 跟人的一致程度，對照兩個人彼此的一致程度
+python label_errors.py agree labels_amy.json errors/claude-opus-5-5
+
+# 3. 選定一個 model 後跑全部，再看結果
+python classify_errors.py --submit --model <選定的>
+python error_table.py --errors errors/<選定的>
 ```
 
-預設用 Claude Opus 5.5，走半價的 batch API。中斷後再下一次同樣的指令就會接著跑，不會重複送。結果在 `errors/judgments.jsonl`，每筆都有理由和引用的原句。
+中斷後再下一次同樣的指令就會接著跑，不會重複送。Gemini 免費額度用完時程式會停下，隔天（太平洋時間午夜重置）再跑同一個指令即可。結果在 `errors/<model>/judgments.jsonl`。
 
 **解讀時要注意**
 
 - 這是「看回答文字」做的分類，不是 v5 的 probe（P1–P5）。Model 寫出來的推理不一定是它真正的計算過程，尤其 `memory_access` 和 `evidence_utilization` 只能當近似。
 - 任何擾動都會碰巧修好一些題。要看的是**某一類的修好比例是否明顯高於其他類**，而不是「有修好」。
 - `error_table.py` 的 p 值沒有校正多重比較，表很大，有幾個低於 0.05 是正常的。
-- `--high-confidence` 只看 API 有把握、而且自己驗證過標準答案的題。結論若在這裡消失，就不要寫進報告。
+- `--high-confidence` 只看 AI 有把握、而且自己驗證過標準答案的題（Decision 不會驗證，所以這個選項會排除它的全部結果）。結論若在這裡消失，就不要寫進報告。

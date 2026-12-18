@@ -2,10 +2,12 @@
 
   python error_table.py [--high-confidence]
 
-Reads results/ and errors/judgments.jsonl (made by classify_errors.py).
+Reads results/ and the judgments classify_errors.py wrote to errors/<model>/.
+With more than one judge there, pick one with --errors errors/<model>.
 """
 import argparse
 import os
+from glob import glob
 from collections import Counter
 
 from mmdiag.data import DATASETS
@@ -24,7 +26,7 @@ def label(row, judgments, trusted_only=False):
     if row['truncated']:
         return CUT_OFF
     j = judgments.get(error_key(row))
-    if j is None or trusted_only and not (j['reference_verified'] and j['confidence'] == 'high'):
+    if j is None or trusted_only and not (j.get('reference_verified') and j['confidence'] == 'high'):
         return '?'
     return j['primary']
 
@@ -46,10 +48,17 @@ def compare(base, method):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--results', default=os.path.join(ROOT, 'results'))
-    ap.add_argument('--errors', default=os.path.join(ROOT, 'errors'))
+    ap.add_argument('--errors', help='folder of one judge, e.g. errors/claude-opus-5-5')
     ap.add_argument('--high-confidence', action='store_true',
                     help='drop errors where the judge was unsure or could not verify the reference answer')
     args = ap.parse_args()
+    if not args.errors:
+        judges = sorted(glob(os.path.join(ROOT, 'errors', '*', 'judgments.jsonl')))
+        if len(judges) != 1:
+            ap.error('pick a judge with --errors: ' + (', '.join(os.path.dirname(j) for j in judges) or
+                                                        'none yet, run classify_errors.py first'))
+        args.errors = os.path.dirname(judges[0])
+    print(f'Judge: {args.errors}')
     judgments = load_judgments(args.errors)
     if not judgments:
         ap.error(f'no judgments in {args.errors}; run classify_errors.py first')

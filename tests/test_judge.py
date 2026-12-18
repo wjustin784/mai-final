@@ -1,5 +1,6 @@
 """Error classification, no network or GPU:  python -m unittest tests.test_judge -v"""
 import contextlib
+import importlib.util
 import io
 import json
 import os
@@ -10,7 +11,9 @@ from types import SimpleNamespace as NS
 import classify_errors
 from error_table import compare, label
 from label_errors import kappa
-from mmdiag.judge import build_params, error_key, errors_to_judge, load_judgments
+from mmdiag.judge import SCHEMA, build_params, error_key, errors_to_judge, load_judgments
+
+VERDICT_FIELDS = SCHEMA['required']
 
 
 def row(i, correct=False, truncated=False, response='r', **kw):
@@ -100,6 +103,79 @@ class Judge(unittest.TestCase):
     def test_kappa(self):
         self.assertEqual(kappa(list('aabb'), list('aabb')), (1, 1))
         self.assertEqual(kappa(list('aabb'), list('abab')), (0.5, 0))
+
+
+def api_error(code, text):
+    from google.genai import errors
+    return errors.APIError(code, {'error': {'code': code, 'message': text, 'status': 'X'}})
+
+
+class FakeGemini:
+    """generate_content and decisions.create that replay `script`: an exception or 'ok' per call."""
+    def __init__(self, script, verdict=VERDICT):
+        self.script, self.verdict, self.calls = list(script), verdict, []
+        self.models, self.decisions = NS(generate_content=self.generate), NS(create=self.decide)
+
+    def step(self, kwargs):
+        self.calls.append(kwargs)
+        step = self.script.pop(0) if self.script else 'ok'
+        if isinstance(step, Exception):
+            raise step
+        return step
+
+    def generate(self, **kwargs):
+        step = self.step(kwargs)
+        return NS(candidates=[NS(finish_reason=NS(name='MAX_TOKENS' if step == 'cut' else 'STOP'))],
+                  text=json.dumps(self.verdict), usage_metadata=NS(
+                      prompt_token_count=100, candidates_token_count=20, thoughts_token_count=30))
+
+    def decide(self, **kwargs):
+        self.step(kwargs)
+        return NS(prompt_feedback=None, usage=NS(total_input_tokens=90), answers={'primary': NS(
+            choice='reasoning', confidence=0.6, probabilities={'reasoning': 0.6, 'perception': 0.4})})
+
+
+@unittest.skipUnless(importlib.util.find_spec('google.genai'), 'google-genai not installed')
+class Gemini(unittest.TestCase):
+    def run_judge(self, model, script, verdict=VERDICT):
+        from mmdiag.gemini import judge_all
+        fake, saved, waits = FakeGemini(script, verdict), [], []
+        jobs = [(f'k{i}', {'dataset': 'd', 'id': str(i)}, row(str(i)), 'aW1n') for i in range(3)]
+        failures = judge_all(model, 'high', jobs, saved.append, rpm=0, client=fake, sleep=waits.append)
+        return fake, saved, failures, waits
+
+    def test_llm_retries_and_reports(self):
+        fake, saved, failures, waits = self.run_judge('gemini-4-hydrogen', [
+            api_error(429, 'quota per minute; retryDelay: 7s'), 'ok', 'cut', api_error(400, 'bad image')])
+        self.assertEqual([j['key'] for j in saved], ['k0'])
+        self.assertEqual(saved[0]['usage'], {'input': 100, 'output': 50})
+        self.assertIn('MAX_TOKENS', failures['k1'])
+        self.assertIn('400', failures['k2'])
+        self.assertIn(8, waits)
+        from google.genai import types
+        config = fake.calls[0]['config']
+        self.assertIsInstance(config, types.GenerateContentConfig)
+        self.assertEqual(config.response_json_schema['required'], VERDICT_FIELDS)
+        self.assertNotIn('pai', json.dumps([str(p) for p in fake.calls[0]['contents']]).lower())
+
+    def test_daily_limit_stops(self):
+        from mmdiag.gemini import DailyLimit
+        with self.assertRaises(DailyLimit):
+            self.run_judge('gemini-4-hydrogen', ['ok', api_error(429, 'GenerateRequestsPerDayPerProject')])
+
+    def test_bad_category_is_a_failure(self):
+        _, saved, failures, _ = self.run_judge('gemini-4-hydrogen', [], {**VERDICT, 'primary': 'vision'})
+        self.assertEqual((saved, len(failures)), ([], 3))
+
+    def test_decision_model(self):
+        from google.genai._gaos.types.decisions.choicequestion import ChoiceQuestion
+        fake, saved, failures, _ = self.run_judge('gemini-decision-2', [])
+        self.assertEqual((len(saved), failures), (3, {}))
+        self.assertEqual((saved[0]['primary'], saved[0]['confidence']), ('reasoning', 'medium'))
+        self.assertIsNone(saved[0]['reference_verified'])
+        sent = fake.calls[0]
+        ChoiceQuestion(**sent['questions']['primary'])          # validated by the SDK's own type
+        self.assertEqual([part['type'] for part in sent['input']], ['image', 'text'])
 
 
 if __name__ == '__main__':

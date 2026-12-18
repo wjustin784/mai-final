@@ -3,5 +3,5 @@ results/run.log
 *.tmp
 cache/
 __pycache__/
-errors*/pending_batches.json
+errors/*/pending_batches.json
 label_sheet*.html

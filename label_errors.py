@@ -1,10 +1,11 @@
 """Check the judge against people.
 
-  python label_errors.py sheet --n 100                         # writes label_sheet.html
+  python label_errors.py sheet --n 50                          # writes label_sheet.html
   python label_errors.py agree labels_amy.json labels_bob.json # two people
-  python label_errors.py agree labels_amy.json errors          # a person and the judge
+  python label_errors.py agree labels_amy.json errors/gemini-4-hydrogen   # a person and a judge
 
-Open the sheet in a browser, label, press Export. Everybody gets the same answers to label, and the
+Open the sheet in a browser, label, press Export. The first 50 of a 100-answer sheet are the 50-answer
+sheet, and labels carry over in the same browser, so a sheet can be enlarged later. Everybody gets the same answers to label, and the
 sheet shows neither the method nor the judge's opinion.
 """
 import argparse
@@ -69,7 +70,7 @@ def make_sheet(results, n, path):
                      f'The model answered: <b>{esc(str(r["extracted"]))}</b></p>'
                      f'<pre>{esc(r["response"])}</pre>{radios}</section>')
     with open(path, 'w') as f:
-        f.write(PAGE.replace('__KEY__', f'labels-{n}').replace('__ITEMS__', ''.join(parts)))
+        f.write(PAGE.replace('__KEY__', 'mai-error-labels').replace('__ITEMS__', ''.join(parts)))
     print(f'{path}: {len(chosen)} answers, {os.path.getsize(path) / 1e6:.0f} MB')
 
 
@@ -93,7 +94,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     s = sub.add_parser('sheet')
-    s.add_argument('--n', type=int, default=100)
+    s.add_argument('--n', type=int, default=50)
     s.add_argument('--results', default=os.path.join(ROOT, 'results'))
     s.add_argument('--out', default='label_sheet.html')
     g = sub.add_parser('agree')
