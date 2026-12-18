@@ -9,9 +9,9 @@ MAI Final Project，Group 23
 | 1. Dataset loading（3 個） | 完成 |
 | 2. Model loading，串接後直接跑 benchmark | 完成 |
 | 3. Baseline + 3 種 intervention | 完成，12 組各 300 題 |
-| 4. 用 API 把錯誤分類 | **還沒做**，[從這裡接](#還沒做的錯誤分類) |
+| 4. 用 API 把錯誤分類 | 程式完成，**還沒送 API**；人工標註可以先開始，見[第 6 節](#6-錯誤分類) |
 
-**想看結果**：讀下一節就好。**想看某一題的回答**：看[第 2 節](#2-看每一題的回答不需要-gpu)。**想自己跑**：看[第 3 節](#3-自己跑)。
+**想看結果**：讀下一節就好。**想看某一題的回答**：看[第 2 節](#2-看每一題的回答不需要-gpu)。**想自己跑**：看[第 3 節](#3-自己跑)。**想幫忙標錯誤類型**：看[第 6 節](#6-錯誤分類)。
 
 ## 1. 結果
 
@@ -58,7 +58,7 @@ MAI Final Project，Group 23
 python show.py visualpuzzles                          # 每種方法修好／弄壞了哪些題
 python show.py visualpuzzles --method pai --fixed     # 列出 PAI 修好的題（--broke 是弄壞的）
 python show.py mathvision mathvision_59               # 某一題：四種方法的完整回答
-python show.py mathvision mathvision_59 --image q.png # 同時存下題目的圖（要先裝 requirements.txt）
+python show.py mathvision mathvision_59 --image q.png # 同時存下題目的圖（要先裝 requirements-judge.txt）
 
 python summarize.py                                   # 重新產生上面的結果表
 python summarize.py --by category                     # 依題型細分（每格題數少，別過度解讀）
@@ -111,11 +111,15 @@ run.py                     主程式：載入資料和 model、套用方法、�
 show.py                    看每一題的回答
 summarize.py               產生結果表
 rescore.py                 改了評分規則後，用存檔的回答重新評分（不需 GPU）
+classify_errors.py         用 API 把錯誤分類（要付費，預設只試算）
+label_errors.py            人工標註頁，以及計算一致程度
+error_table.py             每種方法修好、引入了哪類錯誤
 configs/default.yaml       所有設定和超參數
 mmdiag/data.py             三個 dataset 的 loader
 mmdiag/model.py            載入 Qwen、組 prompt
 mmdiag/decode.py           四種方法共用的生成迴圈
 mmdiag/scoring.py          從回答抓出答案並比對
+mmdiag/judge.py            錯誤類別的定義、給 API 的 prompt
 mmdiag/interventions/      base.py（= baseline）、pai.py、vti.py、vcd.py
 tests/                     測試，以及選 VTI 強度用的 degeneration_sweep.py
 ```
@@ -157,12 +161,56 @@ tests/                     測試，以及選 VTI 強度用的 degeneration_swee
 - RD-Bench 和 VisualFLIP 還沒放進來，2026-12-16 查的時候都下載不到。
 - v5 的其他 intervention family、probe P1–P5 和強度 sweep 都還沒做。
 
-## 還沒做的：錯誤分類
+## 6. 錯誤分類
 
-需要的資料都在 `results/` 裡，不用重跑 model。建議做法：
+程式寫好了，**但還沒有真的送給 API，所以目前沒有分類結果**。到現在只用假的 API server 測過流程。
 
-1. 讀 `results/<dataset>/<方法>.jsonl`，挑 `correct` 是 `false` 的題。
-2. 用 `mmdiag.data.load_items('mathvision')` 拿回圖片，以 `id` 對應。
-3. 把圖片、`question`、`options`、`answer` 和 `response` 交給 API model，分成 slides 上的五類：Perception、Memory / Information Access、Evidence Utilization、Information Integration、Logical Reasoning。
-4. `truncated` 是 `true` 的題建議另外算一類，它們是沒寫完，不一定是推理錯。
-5. 先人工標一小批，確認 API 的分類可信再跑全部。
+要分類的是 2,345 個答錯的回答。寫到長度上限的不送，另外算成 `cut_off`；四種方法中完全相同的回答只判一次。
+
+| 類別 | 判斷方式：最早、而且導致答錯的那個錯誤是什麼 |
+|---|---|
+| `perception` | 視覺事實第一次講就講錯，或關鍵的東西沒注意到 |
+| `memory_access` | 一開始講對，後面引用時變了、漏了 |
+| `evidence_utilization` | 關鍵事實都講對了，但答案沒有用到它 |
+| `integration` | 個別事實都對也有用到，但沒有正確結合多個條件 |
+| `reasoning` | 事實都對，推論、公式或計算錯 |
+| `other` | 題目或標準答案有問題、回答其實是對的、沒有內容可判斷 |
+
+完整定義在 `mmdiag/judge.py`，人和 API 看到的是同一份。送給 API 的內容不含方法名稱，避免偏見。
+
+以下都不需要 GPU，也不需要 torch：
+
+```bash
+pip install -r requirements-judge.txt
+```
+
+**人工標註（不需要 API，現在就能開始）**
+
+```bash
+python label_errors.py sheet --n 100        # 產生 label_sheet.html，用瀏覽器打開
+python label_errors.py agree labels_amy.json labels_bob.json   # 兩個人的一致程度
+python label_errors.py agree labels_amy.json errors            # 人和 API 的一致程度
+```
+
+v5 第 9 節要求兩個人標同一批。標完按 Export 會下載 `labels_<名字>.json`。請各自標，不要先討論。
+
+**API 分類（要付費）**
+
+憑證由執行的人自己設定，`ant auth login` 或環境變數 `ANTHROPIC_API_KEY` 都可以。**不要把 key 寫進程式或 commit。**
+
+```bash
+python classify_errors.py --limit 10            # 只列出會送多少，不花錢
+python classify_errors.py --limit 10 --submit   # 先試 70 個，結束時會印出實際花費
+python label_errors.py agree labels_amy.json errors
+python classify_errors.py --submit              # 確認分類可信後再跑全部
+python error_table.py                           # 每種方法修好、引入了哪類錯誤
+```
+
+預設用 Claude Opus 5.5，走半價的 batch API。中斷後再下一次同樣的指令就會接著跑，不會重複送。結果在 `errors/judgments.jsonl`，每筆都有理由和引用的原句。
+
+**解讀時要注意**
+
+- 這是「看回答文字」做的分類，不是 v5 的 probe（P1–P5）。Model 寫出來的推理不一定是它真正的計算過程，尤其 `memory_access` 和 `evidence_utilization` 只能當近似。
+- 任何擾動都會碰巧修好一些題。要看的是**某一類的修好比例是否明顯高於其他類**，而不是「有修好」。
+- `error_table.py` 的 p 值沒有校正多重比較，表很大，有幾個低於 0.05 是正常的。
+- `--high-confidence` 只看 API 有把握、而且自己驗證過標準答案的題。結論若在這裡消失，就不要寫進報告。

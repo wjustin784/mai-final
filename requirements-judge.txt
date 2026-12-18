@@ -1,0 +1,6 @@
+# Enough for show.py --image, classify_errors.py, error_table.py and label_errors.py (no torch, no GPU)
+anthropic
+huggingface_hub
+pyarrow
+pillow
+pyyaml

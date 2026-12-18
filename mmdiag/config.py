@@ -3,8 +3,6 @@ import hashlib
 import os
 import random
 
-import numpy as np
-import torch
 import yaml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,6 +25,8 @@ def load_config(path=None, overrides=()):
 
 
 def seed_all(seed):
+    import numpy as np
+    import torch
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
