@@ -32,6 +32,9 @@ def run_one(vlm, cfg, dataset, method, limit, out_dir, tag=None, facts=None):
     # Only the settings that affect this run; resuming under different ones is an error.
     used = {k: cfg[k] for k in ('seed', 'model', 'prompt', 'decode')}
     used.update(method=method, params=cfg.get(method, {}))
+    if dataset == 'gqa':
+        from mmdiag.scoring import GQA_SCORING_PROTOCOL
+        used['scoring_protocol'] = GQA_SCORING_PROTOCOL
     if facts is not None:
         facts = {i: f for i, f in facts.items() if i.startswith(dataset + '_')}
         used['facts'] = facts

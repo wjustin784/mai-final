@@ -109,12 +109,76 @@ several questions may share an image. This is the balanced validation subset,
 not the full GQA test benchmark and not a subset guaranteed to contain crowds.
 Question types are preserved so relation-heavy cases can be examined separately.
 
-Short answers use the repository's existing normalized text/numeric scorer.
-This provides comparable fixed/broken analysis, not the complete official GQA
-consistency/grounding/plausibility evaluation suite.
+## Scoring and current results
 
-The optional local `results_review/` HTML builder still lists the original three
-datasets explicitly; GQA results can immediately be inspected using `show.py`.
+GQA now uses **`codex_answer_match_v1`**. Codex reviewed **all 1,200 saved
+responses** (300 questions × baseline/PAI/VCD/VTI) for answer equivalence against
+the question and reference. The earlier exact matcher rejected valid sentences;
+the subsequent format-normalization rules still missed equivalent answers.
+Both are superseded for GQA. The original three benchmarks retain their existing
+scores and scorer; their mostly numeric/choice answers were not reassessed.
+
+The frozen judgments, response SHA-256 hashes, policy, and borderline review notes
+are in [labels/gqa_codex.json](../labels/gqa_codex.json). This records **answer
+matching**, not error categories, image perception, or reasoning quality. It is
+one assistant's review, without independent human validation, and is not the
+complete official GQA evaluation suite.
+
+- Accept equivalent wording: `at the bottom` matches `bottom`; a complete
+  sentence can express the same short answer. Accept conventional synonyms,
+  clear subtypes satisfying the reference, and singular/plural class wording
+  when the question does not ask for a count.
+- Preserve required specificity: `player` does **not** match `baseball player`.
+  Preserve object identity, counts, polarity, attributes, and spatial relations.
+- Judge the committed answer. Review the full response if its answer line is
+  missing or internally contradictory. An explicit abstention, incompatible
+  alternative, or extra distinct competing answer does not earn credit merely
+  because it contains the reference word. Incidental reasoning is not graded.
+- Borderlines (for example clothing synonyms, mixed color names, and implicit
+  spatial answers) are documented in the manifest for later review.
+
+| Method | Correct / 300 | Accuracy | Fixed | Broken | Net | McNemar p |
+|---|---:|---:|---:|---:|---:|---:|
+| baseline | 207 | 69.0% | — | — | — | — |
+| PAI | 206 | 68.7% | 17 | 18 | −1 | 1.000 |
+| VCD | 197 | 65.7% | 17 | 27 | −10 | 0.174 |
+| VTI | 178 | 59.3% | 18 | 47 | −29 | 0.000422 |
+
+PAI is essentially tied with baseline; VCD has lower point accuracy without a
+significant paired difference. VTI declines by 9.7 percentage points; its paired
+p-value remains significant after Holm correction across the 12 comparisons
+in four datasets (adjusted p=0.00507). These tests condition on the saved Codex
+labels; they do not measure judgment uncertainty. The sample contains 293 unique
+images, so question-level tests may be optimistic when errors cluster by image.
+All four runs share question IDs, references, prompts, and model/decode settings;
+GQA used batch size 2. No response hit the token limit. Seven PAI responses have
+no standard final-answer line and were reviewed from their full text.
+
+Apply these frozen judgments to the saved run files without model inference:
+
+```bash
+python rescore_gqa.py --results results_gqa
+python summarize.py --results results_gqa
+```
+
+The migration validates coverage before writing, backs up originals once under
+`results_gqa_original/gqa/`, and updates only GQA's scoring fields and config
+protocol. Responses, prompts, references, and inference measurements are unchanged.
+Local `results_gqa/`, backups, and `results_review/` remain git-ignored; the
+judgment manifest and migration code are tracked so another checkout can replay
+these results against the same downloaded JSONL files.
+
+**New inference outputs require new Codex review.** The runner does not invoke an
+API: it looks up judgments by question ID, question, reference, and full-response
+hash. Unknown outputs get `correct: null` and `scoring_status: pending`, with no
+exact-match or heuristic fallback. Summary/pair/error tools exclude pending
+responses. `rescore_gqa.py` refuses incomplete review coverage before any writes.
+Review new responses and extend the manifest before reporting their accuracy.
+Migrate old runs before resuming them because the config protocol changed.
+
+The local `results_review/index.html` displays these Codex judgments directly,
+with no scorer selector. Original files remain available for provenance. Its
+builder and statistics scripts can be rerun locally after migration.
 
 ## Offline loader tests
 

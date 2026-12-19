@@ -102,7 +102,7 @@ def errors_to_judge(results, dataset, limit=None):
     todo = {}
     for rows in load_runs(results, dataset).values():
         for row in list(rows.values())[:limit]:
-            if not row['correct'] and not row['truncated']:
+            if row['correct'] is False and not row['truncated']:
                 todo.setdefault(error_key(row), row)
     return todo
 
@@ -228,7 +228,7 @@ def flips_to_judge(results, dataset):
             continue
         for qid, b in base.items():
             m = rows.get(qid)
-            if m is None or b['correct'] == m['correct']:
+            if m is None or b['correct'] is None or m['correct'] is None or b['correct'] == m['correct']:
                 continue
             right, wrong = (m, b) if m['correct'] else (b, m)
             if wrong['truncated']:

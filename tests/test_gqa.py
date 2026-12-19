@@ -12,7 +12,7 @@ from PIL import Image
 
 from mmdiag.data import DATASETS, load_items, subsample
 from mmdiag.gqa import question_items
-from mmdiag.scoring import score
+from mmdiag.scoring import score_exact as score
 
 
 def row(image='123', answer='red', category='attribute', **extra):

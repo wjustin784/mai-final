@@ -59,10 +59,14 @@ def main():
         print('| method | n | acc | fixed | broken | net | p | unparsed | truncated | tokens | sec/item |')
         print('|---|---|---|---|---|---|---|---|---|---|---|')
         for name, run in runs.items():
-            rows = list(run.values())
+            rows = [r for r in run.values() if r['correct'] is not None]
+            pending = len(run) - len(rows)
+            if pending:
+                print(f'{name}: {pending} responses pending Codex review (excluded from accuracy/pairs)')
             fixed = broken = net = p = '-'
             if base and name != 'baseline':
-                shared = run.keys() & base.keys()
+                shared = {i for i in run.keys() & base.keys()
+                          if run[i]['correct'] is not None and base[i]['correct'] is not None}
                 fixed = sum(run[i]['correct'] and not base[i]['correct'] for i in shared)
                 broken = sum(base[i]['correct'] and not run[i]['correct'] for i in shared)
                 net = f'{fixed - broken:+d}'
@@ -79,7 +83,7 @@ def main():
             for k in keys:
                 cells = []
                 for run in runs.values():
-                    g = [r['correct'] for r in run.values() if str(r['meta'][args.by]) == k]
+                    g = [r['correct'] for r in run.values() if str(r['meta'][args.by]) == k and r['correct'] is not None]
                     cells.append(f'{mean(g):.1%} ({len(g)})' if g else '-')
                 print(f'| {k} | ' + ' | '.join(cells) + ' |')
 

@@ -15,6 +15,8 @@ MAI Final Project，Group 23
 
 ## 1. 結果
 
+> **GQA 評分更新**：exact match 與格式正規化都漏判語意相同的答案，因此改由 **Codex 審閱全部 1,200 個回答**，以答案語意及必要的具體程度判定對錯。原有三個 benchmark 不變。評分政策、結果與重現方式見 [docs/gqa.md](docs/gqa.md#scoring-and-current-results)。
+
 每組 300 題，四種方法答的是同一批題目。
 
 | Dataset | 方法 | 正確率 | 修好 | 弄壞 | 淨變化 | p 值 | 寫到長度上限 |

@@ -1,4 +1,5 @@
-"""Rule-based answer extraction and matching (no API calls)."""
+"""Answer extraction, existing benchmark scoring, and frozen GQA Codex judgments."""
+from functools import lru_cache
 import re
 
 NUM = r'-?\d+(?:\.\d+)?'
@@ -69,7 +70,7 @@ def to_text(s):
     return m[1] if m else re.sub(r'[^a-z0-9.\-]|\band\b', '', s)
 
 
-def score(response, item):
+def score_exact(response, item):
     """Returns dict(extracted, extract_method, correct). `extracted` is None if unparseable."""
     raw, how = final_answer(response)
     out = {'extracted': None, 'extract_method': how, 'correct': False}
@@ -87,3 +88,43 @@ def score(response, item):
         ok = pred == to_text(item.answer)
     out.update(extracted=pred, correct=bool(ok))
     return out
+
+
+GQA_SCORING_PROTOCOL = 'codex_answer_match_v1'
+
+
+@lru_cache(maxsize=1)
+def _gqa_judgments():
+    """Frozen assistant judgments, bound to question, reference, and exact response."""
+    import json
+    from pathlib import Path
+    path = Path(__file__).resolve().parents[1] / 'labels/gqa_codex.json'
+    data = json.loads(path.read_text())
+    if data['protocol'] != GQA_SCORING_PROTOCOL:
+        raise ValueError(f'Unexpected GQA scoring protocol: {data["protocol"]}')
+    judgments = {}
+    for q in data['questions']:
+        for j in q['judgments'].values():
+            key = (q['id'], q['question'], q['answer'], j['response_sha256'])
+            if key in judgments and judgments[key] != j:
+                raise ValueError(f'Conflicting Codex judgments: {q["id"]}')
+            judgments[key] = j
+    return judgments
+
+
+def score(response, item):
+    """GQA uses frozen Codex judgments; all other benchmarks keep existing scoring.
+
+    Unreviewed GQA generations are pending, never guessed by a fallback matcher.
+    This function replays saved judgments; it does not call Codex or any API.
+    """
+    if not str(getattr(item, 'id', '')).startswith('gqa_'):
+        return score_exact(response, item)
+    import hashlib
+    key = (item.id, item.question, item.answer, hashlib.sha256(response.encode()).hexdigest())
+    judgment = _gqa_judgments().get(key)
+    return {'extracted': judgment['answer_read'] if judgment else final_answer(response)[0],
+            'extract_method': 'codex_review' if judgment else 'pending_codex_review',
+            'correct': judgment['correct'] if judgment else None,
+            'scoring_protocol': GQA_SCORING_PROTOCOL,
+            'scoring_status': 'reviewed' if judgment else 'pending'}

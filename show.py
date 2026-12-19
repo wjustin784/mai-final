@@ -50,7 +50,7 @@ def main():
         for name, run in runs.items():
             if args.id in run:
                 r = run[args.id]
-                verdict = 'RIGHT' if r['correct'] else 'WRONG'
+                verdict = 'PENDING' if r['correct'] is None else 'RIGHT' if r['correct'] else 'WRONG'
                 print(f"\n{'=' * 78}\n{name}: {verdict}, answered {r['extracted']}"
                       f"{' (hit token limit)' if r['truncated'] else ''}\n{'=' * 78}\n{r['response']}")
         if args.image:
@@ -63,7 +63,7 @@ def main():
         ap.error(f'unknown method {args.method!r}; available: {", ".join(runs)}')
     for name in [args.method] if args.method else [m for m in runs if m != 'baseline']:
         run = runs[name]
-        pairs = [(i, base[i]['correct'], run[i]['correct']) for i in base if i in run]
+        pairs = [(i, base[i]['correct'], run[i]['correct']) for i in base if i in run and base[i]['correct'] is not None and run[i]['correct'] is not None]
         for label, ids, hidden in (('fixed', [i for i, b, m in pairs if m and not b], args.broke),
                                    ('broke', [i for i, b, m in pairs if b and not m], args.fixed)):
             if hidden:
