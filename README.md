@@ -81,6 +81,8 @@ Dataset 名稱：`visualpuzzles`、`doyouseeme`、`mathvision`。
 
 ## 3. 自己跑
 
+**新增 GQA（真實場景）**：下載、CPU 檢查及 100 → 300 題執行指令見 [docs/gqa.md](docs/gqa.md)。沿用同一套 Qwen 和三種 intervention，輸出格式相同。
+
 需要 Python 3.11 和一張 24 GB 的 GPU（實測最高用 19 GB）。Model（約 16 GB）和 dataset 會自動下載。
 
 ```bash

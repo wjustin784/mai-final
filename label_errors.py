@@ -43,9 +43,10 @@ a.download='labels_'+(W.value.trim().replace(/\\W+/g,'_')||'unnamed')+'.json';a.
 def pick(results, n, seed=42):
     """n errors, split evenly over the datasets, at most one per question."""
     chosen = []
-    for k, dataset in enumerate(DATASETS):
-        share, seen = n // len(DATASETS) + (k < n % len(DATASETS)), set()
-        errors = errors_to_judge(results, dataset)
+    available = {d: errors_to_judge(results, d) for d in DATASETS}
+    available = {d: errors for d, errors in available.items() if errors}
+    for k, (dataset, errors) in enumerate(available.items()):
+        share, seen = n // len(available) + (k < n % len(available)), set()
         for key in sorted(errors, key=lambda key: stable_seed(seed, key)):
             if len(seen) < share and errors[key]['id'] not in seen:
                 seen.add(errors[key]['id'])
@@ -58,6 +59,8 @@ def make_sheet(results, n, path):
     images = {}
     for dataset in DATASETS:
         ids = {r['id'] for _, r in chosen if r['dataset'] == dataset}
+        if not ids:
+            continue
         images.update({i.id: encode_image(i.image) for i in load_items(dataset) if i.id in ids})
     esc, parts = html.escape, []
     for num, (key, r) in enumerate(chosen, 1):

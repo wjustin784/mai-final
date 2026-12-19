@@ -4,18 +4,26 @@ To add a dataset: write a function returning list[Item] and decorate it with @re
 """
 import io
 import re
+import zipfile
 from collections import defaultdict
+from contextlib import ExitStack
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
-import pyarrow.parquet as pq
-from huggingface_hub import hf_hub_download
 from PIL import Image
 
 from .config import stable_seed
 
 LETTERS = 'ABCDEFGHIJ'
 DATASETS = {}
+
+
+@dataclass(frozen=True)
+class ImageFile:
+    """Local image, optionally inside a ZIP; opened only after question subsampling."""
+    path: str
+    member: str | None = None
 
 
 @dataclass
@@ -44,6 +52,8 @@ def is_number(s):
 
 def read_parquet(repo, filename):
     """Rows of one parquet file on the HF Hub (read directly, so `datasets` is not required)."""
+    import pyarrow.parquet as pq
+    from huggingface_hub import hf_hub_download
     return pq.read_table(hf_hub_download(repo, filename, repo_type='dataset')).to_pylist()
 
 
@@ -129,5 +139,33 @@ def subsample(items, limit, seed):
     return [it for *_, it in keyed][:limit]
 
 
+@register('gqa')
+def load_gqa():
+    from .gqa import question_items
+    return question_items()
+
+
 def load_items(name, limit=None, seed=42):
-    return subsample(DATASETS[name](), limit, seed)
+    items = subsample(DATASETS[name](), limit, seed)
+    # Keep each ZIP open once, and decode only the selected images.
+    with ExitStack() as stack:
+        archives = {}
+        for it in items:
+            if not isinstance(it.image, ImageFile):
+                continue
+            ref = it.image
+            if ref.member is None:
+                with Image.open(ref.path) as image:
+                    it.image = image.convert('RGB')
+            else:
+                if ref.path not in archives:
+                    archives[ref.path] = stack.enter_context(zipfile.ZipFile(ref.path))
+                archive = archives[ref.path]
+                # Official archives and manually repacked archives use either layout.
+                names = (ref.member, Path(ref.member).name)
+                member = next((n for n in names if n in archive.NameToInfo), None)
+                if member is None:
+                    raise FileNotFoundError(f'{ref.member} not found in {ref.path}')
+                with archive.open(member) as source, Image.open(source) as image:
+                    it.image = image.convert('RGB')
+    return items
