@@ -11,8 +11,15 @@ INSTRUCTIONS = {
 }
 
 
-def build_question(item, style):
+FACTS_HEADER = 'Verified facts about the image (these are correct; rely on them):'
+
+
+def build_question(item, style, facts=None):
+    """facts: optional list of checked visual facts, put before the question. Without them the prompt is
+    exactly the one used for the main results."""
     parts = [item.question]
+    if facts:
+        parts.insert(0, FACTS_HEADER + '\n' + '\n'.join(f'- {f}' for f in facts))
     if item.options:
         parts.append('Options:\n' + '\n'.join(f'({LETTERS[i]}) {o}' for i, o in enumerate(item.options)))
     slot = {'choice': f"one letter from {', '.join(item.choices)}", 'number': 'a number',

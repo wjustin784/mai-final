@@ -147,3 +147,123 @@ def build_params(row, image_b64, model, effort):
             {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': image_b64}},
             {'type': 'text', 'text': case_text(row)}]}],
     }
+
+
+# ---- Flips: the same question, one run right and the other wrong. What did the wrong one get wrong? ----
+
+VISUAL_KINDS = {
+    'counting': 'how many objects, sides, dots, cells, lines ...',
+    'position_direction': 'where something is, which way it points or turns, left/right/up/down, inside/outside, '
+                          'order, spatial relations between objects',
+    'shape_pattern': 'which shape or pattern something is, whether two figures are the same, what changes '
+                     'between panels',
+    'text_number': 'reading digits, letters, labels, symbols, tick marks or values written in the image',
+    'color': 'which colour or shading something has',
+    'measurement': 'judging length, angle, size, area or proportion by eye',
+    'missed_element': 'a decisive object, line or label was never noticed at all',
+    'correspondence': 'which element matches, connects to or maps to which (across panels, in a net, along a path)',
+    'other_visual': 'a visual mistake that fits none of the above',
+    'not_visual': 'the earliest decisive mistake is not a perception mistake',
+}
+FLIP_SYSTEM = f"""You compare two responses of a vision-language model to the same visual question. You see the \
+image, the question, the reference answer and both full responses. One response reached the reference answer and \
+the other did not; you are told which. They come from slightly different versions of the same model.
+
+First work out from the image yourself why the reference answer is correct. Then read the wrong response from the \
+start, check each visual claim against the image, and find its earliest decisive mistake. Compare it with what the \
+right response says about the same thing.
+
+Categories of the earliest decisive mistake:
+{chr(10).join(f'- {name}: {text}' for name, text in CATEGORIES.items())}
+
+If the category is perception, say what kind of visual thing was misread:
+{chr(10).join(f'- {name}: {text}' for name, text in VISUAL_KINDS.items() if name != 'not_visual')}
+Otherwise visual_kind is not_visual.
+
+Fields to return:
+- why_reference_is_correct: one or two sentences.
+- reference_verified: true only if you could confirm the reference answer from the image yourself.
+- wrong_quote: the exact words of the wrong response containing its earliest decisive mistake, or an empty \
+string if the mistake is an omission.
+- right_quote: the exact words of the right response about the same thing, or an empty string if it does not \
+address it.
+- difference: one or two sentences on what the two responses see or do differently at that point.
+- primary: category of the wrong response's earliest decisive mistake.
+- visual_kind: as above.
+- right_is_sound: true if the right response reaches the reference answer with correct visual facts and valid \
+steps; false if it is right by luck, a guess, or despite its own mistakes.
+- confidence: high, medium or low.
+
+Judge only what is written."""
+
+FLIP_SCHEMA = {
+    'type': 'object',
+    'properties': {
+        'why_reference_is_correct': _STR,
+        'reference_verified': {'type': 'boolean'},
+        'wrong_quote': _STR,
+        'right_quote': _STR,
+        'difference': _STR,
+        'primary': {'type': 'string', 'enum': LABELS},
+        'visual_kind': {'type': 'string', 'enum': list(VISUAL_KINDS)},
+        'right_is_sound': {'type': 'boolean'},
+        'confidence': {'type': 'string', 'enum': ['high', 'medium', 'low']},
+    },
+    'additionalProperties': False,
+}
+FLIP_SCHEMA['required'] = list(FLIP_SCHEMA['properties'])
+
+
+def flip_prompt_version():
+    return hashlib.sha256((FLIP_SYSTEM + json.dumps(FLIP_SCHEMA)).encode()).hexdigest()[:12]
+
+
+def flips_to_judge(results, dataset):
+    """{key: flip} for every method x question where exactly one of baseline and method is right. Questions
+    where the wrong side was cut off are skipped: there is no finished answer to compare."""
+    runs = load_runs(results, dataset)
+    base, todo = runs.get('baseline', {}), {}
+    for method, rows in runs.items():
+        if method == 'baseline':
+            continue
+        for qid, b in base.items():
+            m = rows.get(qid)
+            if m is None or b['correct'] == m['correct']:
+                continue
+            right, wrong = (m, b) if m['correct'] else (b, m)
+            if wrong['truncated']:
+                continue
+            key = hashlib.sha256('\x1f'.join([dataset, qid, method]).encode()).hexdigest()[:32]
+            todo[key] = {'dataset': dataset, 'id': qid, 'method': method,
+                         'direction': 'fixed' if m['correct'] else 'broken', 'right': right, 'wrong': wrong}
+    return todo
+
+
+def flip_text(key, flip):
+    """Both responses in an order fixed by the key's hash, so neither position nor label tells which run
+    (or which method) wrote them."""
+    right, wrong = flip['right'], flip['wrong']
+    first_is_right = int(key[0], 16) % 2 == 0
+    pair = [(right, 'reached the reference answer'), (wrong, 'did NOT reach the reference answer')]
+    if not first_is_right:
+        pair.reverse()
+    question = right['question']
+    if right['options']:
+        question += '\n' + '\n'.join(f'({c}) {o}' for c, o in zip('ABCDEFGHIJ', right['options']))
+    parts = [f"<question>\n{question}\n</question>\n\n<reference_answer>{right['answer']}</reference_answer>"]
+    for n, (row, verdict) in enumerate(pair, 1):
+        parts.append(f'<response_{n} answer="{row["extracted"]}" verdict="{verdict}">\n{row["response"]}\n'
+                     f'</response_{n}>')
+    return '\n\n'.join(parts)
+
+
+def build_flip_params(key, flip, image_b64, model, effort):
+    return {
+        'model': model,
+        'max_tokens': 16000,
+        'system': FLIP_SYSTEM,
+        'output_config': {'effort': effort, 'format': {'type': 'json_schema', 'schema': FLIP_SCHEMA}},
+        'messages': [{'role': 'user', 'content': [
+            {'type': 'image', 'source': {'type': 'base64', 'media_type': 'image/png', 'data': image_b64}},
+            {'type': 'text', 'text': flip_text(key, flip)}]}],
+    }

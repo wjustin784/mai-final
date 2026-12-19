@@ -6,3 +6,5 @@ __pycache__/
 errors/*/pending_batches.json
 label_sheet*.html
 logs_judge/
+facts_sheet.html
+facts/pending_batches.json

@@ -2,6 +2,9 @@
 
   python run.py --dataset visualpuzzles --method pai --limit 300
   python run.py --dataset mathvision --method vcd --set vcd.alpha=0.5 --tag vcd_a0.5
+  python run.py --dataset visualpuzzles mathvision --method baseline pai vcd vti --facts facts.json
+--facts runs only the questions in that file ({id: [fact, ...]}, from review_facts.py merge), with the facts
+put before the question, and writes to results_facts/ unless --out is given.
 Re-running the same command resumes; raising --limit extends the run.
 """
 import argparse
@@ -20,7 +23,7 @@ from mmdiag.model import VLM, build_question
 from mmdiag.scoring import score
 
 
-def run_one(vlm, cfg, dataset, method, limit, out_dir, tag=None):
+def run_one(vlm, cfg, dataset, method, limit, out_dir, tag=None, facts=None):
     tag = tag or method
     folder = os.path.join(out_dir, dataset)
     os.makedirs(folder, exist_ok=True)
@@ -29,6 +32,11 @@ def run_one(vlm, cfg, dataset, method, limit, out_dir, tag=None):
     # Only the settings that affect this run; resuming under different ones is an error.
     used = {k: cfg[k] for k in ('seed', 'model', 'prompt', 'decode')}
     used.update(method=method, params=cfg.get(method, {}))
+    if facts is not None:
+        facts = {i: f for i, f in facts.items() if i.startswith(dataset + '_')}
+        used['facts'] = facts
+        if not facts:
+            return
     if os.path.exists(cfg_path):
         with open(cfg_path) as f:
             if json.load(f) != used:
@@ -42,6 +50,8 @@ def run_one(vlm, cfg, dataset, method, limit, out_dir, tag=None):
         with open(path) as f:
             done = {json.loads(line)['id'] for line in f}
     items = [it for it in load_items(dataset, limit, cfg['seed']) if it.id not in done]
+    if facts is not None:
+        items = [it for it in items if it.id in facts]
     print(f'[{dataset}/{tag}] {len(done)} done, {len(items)} to go')
     if not items:
         return
@@ -54,7 +64,7 @@ def run_one(vlm, cfg, dataset, method, limit, out_dir, tag=None):
         with open(path, 'a') as f:
             for i in tqdm(range(0, len(items), bs), desc=f'{dataset}/{tag}'):
                 batch = items[i:i + bs]
-                prompts = [build_question(it, cfg['prompt']) for it in batch]
+                prompts = [build_question(it, cfg['prompt'], facts and facts[it.id]) for it in batch]
                 inputs = vlm.encode(prompts, [it.image for it in batch])
                 t0 = time.time()
                 outs = generate(vlm, inputs, intervention, prompts, [it.id for it in batch],
@@ -84,8 +94,14 @@ def main():
     ap.add_argument('--config', default=None)
     ap.add_argument('--set', nargs='*', default=[], metavar='KEY=VALUE', help='config overrides')
     ap.add_argument('--tag', default=None, help='output name (default: method name)')
-    ap.add_argument('--out', default=os.path.join(ROOT, 'results'))
+    ap.add_argument('--out', default=None, help='default: results/, or results_facts/ with --facts')
+    ap.add_argument('--facts', default=None, help='JSON {id: [fact, ...]}: run only these, facts first')
     args = ap.parse_args()
+    facts = None
+    if args.facts:
+        with open(args.facts) as f:
+            facts = json.load(f)
+    args.out = args.out or os.path.join(ROOT, 'results_facts' if facts else 'results')
     if args.tag and len(args.method) > 1:
         ap.error('--tag needs a single --method')
 
@@ -95,7 +111,7 @@ def main():
     vlm = VLM(cfg)
     for dataset in args.dataset:
         for method in args.method:
-            run_one(vlm, cfg, dataset, method, args.limit, args.out, args.tag)
+            run_one(vlm, cfg, dataset, method, args.limit, args.out, args.tag, facts)
 
 
 if __name__ == '__main__':
