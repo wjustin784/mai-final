@@ -8,7 +8,7 @@ import json
 import re
 import time
 
-from .judge import CATEGORIES, DECISION_INSTRUCTIONS, LABELS, SCHEMA, SYSTEM, case_text
+from .judge import CATEGORIES, CORRECT_CRITERIA, CORRECT_INSTRUCTIONS, DECISION_INSTRUCTIONS, LABELS, SCHEMA, SYSTEM, case_text
 
 
 class DailyLimit(Exception):
@@ -47,12 +47,14 @@ def ask_llm(client, model, row, image_b64, effort):
                                  'output': (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)}}
 
 
-def ask_decision(client, model, row, image_b64, effort=None):
+def ask_decision(client, model, row, image_b64, effort=None, correct=False):
+    instructions, criteria = ((CORRECT_INSTRUCTIONS, CORRECT_CRITERIA) if correct else
+                              (DECISION_INSTRUCTIONS, CATEGORIES))
     result = client.decisions.create(
         model=model,
         input=[{'type': 'image', 'data': image_b64, 'mime_type': 'image/png'},
                {'type': 'text', 'text': case_text(row)}],
-        questions={'primary': {'type': 'choice', 'instructions': DECISION_INSTRUCTIONS, 'criteria': CATEGORIES}})
+        questions={'primary': {'type': 'choice', 'instructions': instructions, 'criteria': criteria}})
     feedback = getattr(result, 'prompt_feedback', None)
     if feedback and getattr(feedback, 'block_reason', None):
         raise ValueError(f'blocked: {feedback.block_reason}')
@@ -77,11 +79,14 @@ def api_status(e):
     return None
 
 
-def judge_all(model, effort, rows_with_images, save, rpm, client=None, sleep=time.sleep):
+def judge_all(model, effort, rows_with_images, save, rpm, client=None, sleep=time.sleep, correct=False):
     """Judge each (key, info, row, image) and call save(judgment) right away, so an interruption loses
     nothing. Waits when the per-minute limit is hit; stops with DailyLimit when the day's quota is gone."""
     client = client or make_client(model)
-    ask = ask_decision if is_decision_model(model) else ask_llm
+    if correct and not is_decision_model(model):
+        raise ValueError('right answers are only judged by gemini-decision-* models')
+    ask = (lambda *a: ask_decision(*a, correct=True)) if correct else ask_decision if is_decision_model(model) \
+        else ask_llm
     failures, gap = {}, 60 / rpm if rpm else 0
     for key, info, row, image_b64 in rows_with_images:
         for attempt in range(6):

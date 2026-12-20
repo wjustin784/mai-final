@@ -5,11 +5,14 @@
   python classify_errors.py --sample 50 --submit --model gemini-4-hydrogen  # pilot with Gemini (free tier)
   python classify_errors.py --sample 50 --submit --model gemini-decision-2
   python classify_errors.py --submit [--model ...]                          # everything not judged yet
+  python classify_errors.py --correct --submit --model gemini-decision-2    # right answers: sound, or lucky?
 
 --sample 50 judges exactly the answers on `label_errors.py sheet --n 50`, so the judges can be compared
 with people. --limit 10 instead takes the errors on the first 10 questions of each dataset. Each model writes to its own
 folder, errors/<model>/. Safe to interrupt: running the same command again carries on where it stopped.
 Claude goes through the Message Batches API (half price); Gemini one request at a time.
+--correct judges the right answers instead (Decision models only, written to errors/<model>-correct/): 'sound',
+or the category of the mistake the response got right despite.
 """
 import argparse
 import json
@@ -17,7 +20,8 @@ import os
 
 from mmdiag.data import DATASETS, load_items
 from mmdiag.batches import MAX_BYTES, MAX_REQUESTS, collect, cost, read_json, submit_requests, write_json
-from mmdiag.judge import build_params, encode_image, errors_to_judge, load_judgments, prompt_version
+from mmdiag.judge import (build_params, correct_to_judge, encode_image, errors_to_judge, load_judgments,
+                          prompt_version)
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -48,7 +52,7 @@ def run_gemini(args, todo):
             f.write(json.dumps(judgment, ensure_ascii=False) + '\n')
 
     try:
-        failures = judge_all(args.model, args.effort, with_images(todo), save, args.rpm)
+        failures = judge_all(args.model, args.effort, with_images(todo), save, args.rpm, correct=args.correct)
     except DailyLimit as e:
         print(f'Daily free quota used up; run the same command tomorrow to continue.\n{e}')
         return
@@ -63,6 +67,7 @@ def main():
     ap.add_argument('--dataset', nargs='+', choices=list(DATASETS), default=list(DATASETS))
     ap.add_argument('--limit', type=int, help='only the first N questions of each dataset')
     ap.add_argument('--sample', type=int, help='only the N answers of the labelling sheet of that size')
+    ap.add_argument('--correct', action='store_true', help='judge right answers: sound, or right by luck?')
     ap.add_argument('--submit', action='store_true', help='really send the requests (costs money)')
     ap.add_argument('--model', default='claude-opus-5-5',
                     help='claude-*, gemini-decision-*, or another gemini-* model')
@@ -73,14 +78,18 @@ def main():
     ap.add_argument('--out', help='default: errors/<model>')
     ap.add_argument('--poll', type=float, default=30, help='seconds between status checks')
     args = ap.parse_args()
-    args.out = args.out or os.path.join(ROOT, 'errors', args.model)
+    args.out = args.out or os.path.join(ROOT, 'errors', args.model + ('-correct' if args.correct else ''))
+    if args.correct and not args.model.startswith('gemini-decision'):
+        ap.error('--correct needs a gemini-decision-* model')
+    if args.correct and args.sample:
+        ap.error('--sample picks wrong answers; use --limit with --correct')
     gemini = args.model.startswith('gemini')
     if gemini and args.effort == 'max':
         ap.error('Gemini has no "max" thinking level; use xhigh or lower')
     if gemini and 'decision' in args.model:
         args.effort = None
 
-    config = {'model': args.model, 'effort': args.effort, 'prompt_version': prompt_version()}
+    config = {'model': args.model, 'effort': args.effort, 'prompt_version': prompt_version(args.correct)}
     config_path = os.path.join(args.out, 'config.json')
     if read_json(config_path, config) != config:
         ap.error(f'{args.out} holds judgments made with other settings ({config_path}). '
@@ -104,7 +113,8 @@ def main():
     if args.sample:
         from label_errors import pick
         keep = {key for key, _ in pick(args.results, args.sample)}
-    todo = {d: {k: r for k, r in errors_to_judge(args.results, d, args.limit).items()
+    select = correct_to_judge if args.correct else errors_to_judge
+    todo = {d: {k: r for k, r in select(args.results, d, args.limit).items()
                 if k not in done and (keep is None or k in keep)} for d in args.dataset}
     for d, rows in todo.items():
         print(f'{d:14s} {len(rows):5d} answers to judge')

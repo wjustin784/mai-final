@@ -11,7 +11,7 @@ from types import SimpleNamespace as NS
 import classify_errors
 from error_table import compare, label
 from label_errors import kappa
-from mmdiag.judge import SCHEMA, build_params, error_key, errors_to_judge, load_judgments
+from mmdiag.judge import SCHEMA, build_params, correct_to_judge, error_key, errors_to_judge, load_judgments
 
 VERDICT_FIELDS = SCHEMA['required']
 
@@ -55,6 +55,7 @@ class Judge(unittest.TestCase):
             got = errors_to_judge(tmp, 'd')
             self.assertEqual(sorted((r['id'], r['response']) for r in got.values()), [('1', 'r'), ('2', 'new')])
             self.assertEqual([r['id'] for r in errors_to_judge(tmp, 'd', 1).values()], ['1'])
+            self.assertEqual(sorted(r['id'] for r in correct_to_judge(tmp, 'd').values()), ['2', '3'])
 
     def test_judge_is_blind_to_method(self):
         sent = json.dumps(build_params(row('1', tag='SECRET', method='SECRET'), 'img', 'm', 'high'))
@@ -176,6 +177,19 @@ class Gemini(unittest.TestCase):
         sent = fake.calls[0]
         ChoiceQuestion(**sent['questions']['primary'])          # validated by the SDK's own type
         self.assertEqual([part['type'] for part in sent['input']], ['image', 'text'])
+
+    def test_decision_on_right_answers(self):
+        from google.genai._gaos.types.decisions.choicequestion import ChoiceQuestion
+        from mmdiag.gemini import judge_all
+        fake, saved = FakeGemini([]), []
+        judge_all('gemini-decision-2', None, [('k', {}, row('1', correct=True), 'aW1n')], saved.append, rpm=0,
+                  client=fake, sleep=lambda s: None, correct=True)
+        question = fake.calls[0]['questions']['primary']
+        ChoiceQuestion(**question)
+        self.assertIn('sound', question['criteria'])
+        self.assertIn('matches the reference', question['instructions'])
+        with self.assertRaises(ValueError):
+            judge_all('gemini-4-hydrogen', 'high', [], saved.append, rpm=0, client=fake, correct=True)
 
 
 if __name__ == '__main__':

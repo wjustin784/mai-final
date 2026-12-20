@@ -166,6 +166,41 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
    - VCD 和 VTI 在 Do-You-See-Me 上會讓 model **漏看**原本看得到的東西。
 4. 限制：「是不是猜對」由 Claude 判斷，沒有經過人工確認；細分之後每一格的題數都很少。
 
+## 4c. 答對的題目，有幾題是真的對？（2026-12-20 新增）
+
+組員的建議：答對的回答也可能是猜的，所以把答對的再分成「真的對」和「過程錯但猜對」，猜對的也歸到五種錯誤之一。
+
+**做法：** 三個 dataset 全部 1,066 個不重複的答對回答（答案被截斷的不算），用 Gemini Decision 判斷（免費）。結果是 `sound`（視覺事實和推理都對），或是「雖然答對，但過程中最早的關鍵錯誤」屬於哪一類。指令：`python classify_errors.py --correct --submit --model gemini-decision-2`，表格：`python correct_table.py`。
+
+**可不可信：** 4b 的 667 組配對中，Claude 也判過答對那一方是不是真的對。兩者判同一個回答，一致率 **94%**（kappa 0.78）；Decision 信心高的 315 題一致率 98%。跟人工標註的一致程度差不多。
+
+### 答對的回答中，過程也正確的比例
+
+| | VisualPuzzles | Do-You-See-Me | MathVision |
+|---|---|---|---|
+| baseline | 16 / 90（18%） | 50 / 119（42%） | 22 / 70（31%） |
+| PAI | 10 / 104（10%） | 36 / 101（36%） | 17 / 68（25%） |
+| VCD | 12 / 98（12%） | 55 / 110（50%） | 22 / 81（27%） |
+| VTI | 8 / 75（11%） | 19 / 98（19%） | 16 / 60（27%） |
+
+猜對的回答中，錯誤種類：perception 652、reasoning 111、evidence_utilization 23；memory_access、integration、other 都是 0。
+
+### 只算「真的對」，跟 baseline 比（多了 / 少了，McNemar）
+
+| | VisualPuzzles | Do-You-See-Me | MathVision |
+|---|---|---|---|
+| PAI | +4 / −10 | +18 / −32（p=0.06） | +3 / −8 |
+| VCD | +3 / −7 | +21 / −16 | +5 / −5 |
+| VTI | **+1 / −9（p=0.02）** | **+6 / −37（p<0.001）** | +7 / −13 |
+
+### 發現
+1. **大部分答對其實不是真的對。** VisualPuzzles 只有 10–18% 的答對過程正確，選擇題猜對的機會很高。只看正確率會高估模型。
+2. **PAI 在 VisualPuzzles 的進步全是猜對的。** 答對從 90 題變成 104 題，但真的對從 16 題變成 10 題。
+3. **VTI 明顯讓「真的看對、想對」的題目變少**，Do-You-See-Me 從 50 題掉到 19 題。**VCD 是唯一沒有變差的方法。**
+4. 這跟 4b 的結論方向一致（VTI 弄壞最多、VCD 打平）。4b 用 Claude 只看修好/弄壞的配對，這裡用 Decision 看全部答對的題目，換了判題模型和範圍，結論仍然相同。
+
+**限制：** Decision 只根據寫出來的推理過程判斷；拿來比對的 667 組配對偏向猜對的題目，在一般題目上的一致率可能不同；沒有人工確認。
+
 ## 5. 限制
 
 - 原三個 dataset 各抽 300 題，GQA 為 600 題；樣本仍有限，小幅差異可能無法可靠區分。
@@ -181,4 +216,4 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
 
 ---
 
-重現方式：`python summarize.py`（正確率）、`python error_table.py --errors errors/gemini-decision-2`（錯誤分類）。判題結果在 `errors/`，人工標註在 `labels/`。
+重現方式：`python summarize.py`（正確率）、`python error_table.py --errors errors/gemini-decision-2`（錯誤分類）、`python correct_table.py`（答對的題目）。判題結果在 `errors/`，人工標註在 `labels/`。

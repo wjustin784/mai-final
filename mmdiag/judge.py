@@ -75,7 +75,26 @@ mistakes that only follow from it do not count. Which category is that earliest 
 response with no checkable visual fact is perception if the decisive visual fact is missing from it."""
 
 
-def prompt_version():
+# ---- Right answers: reached by sound steps, or right despite a mistake? (Gemini Decision only) ----
+
+CORRECT_CRITERIA = {
+    'sound': 'Every decisive visual fact in the response is correct and every step that leads to the answer is '
+             'valid; the answer follows from what is written.',
+    **{name: f'The final answer is right, but the response has a decisive mistake of this kind on the way: '
+             f'{text[0].lower() + text[1:]}'
+       for name, text in CATEGORIES.items() if name != 'other'},
+    'other': 'None of the above applies: the reference answer or question is faulty, or the response has no '
+             'reasoning to check (it only states an answer).',
+}
+CORRECT_INSTRUCTIONS = """The input shows a vision-language model's response to a visual question; the final \
+answer matches the reference answer. Work out from the image why the reference answer is correct, read the \
+response from the start, and check each visual claim against the image and each step. Was the answer reached \
+soundly, or is it right by luck, by a guess, or despite a mistake? If there is a mistake, which category is the \
+earliest decisive one? Small slips that do not affect the answer do not count."""
+
+def prompt_version(correct=False):
+    if correct:
+        return hashlib.sha256((CORRECT_INSTRUCTIONS + json.dumps(CORRECT_CRITERIA)).encode()).hexdigest()[:12]
     return hashlib.sha256((SYSTEM + json.dumps(SCHEMA) + DECISION_INSTRUCTIONS).encode()).hexdigest()[:12]
 
 
@@ -103,6 +122,16 @@ def errors_to_judge(results, dataset, limit=None):
     for rows in load_runs(results, dataset).values():
         for row in list(rows.values())[:limit]:
             if row['correct'] is False and not row['truncated']:
+                todo.setdefault(error_key(row), row)
+    return todo
+
+
+def correct_to_judge(results, dataset, limit=None):
+    """{key: row} for right, finished answers; the counterpart of errors_to_judge."""
+    todo = {}
+    for rows in load_runs(results, dataset).values():
+        for row in list(rows.values())[:limit]:
+            if row['correct'] and not row['truncated']:
                 todo.setdefault(error_key(row), row)
     return todo
 
