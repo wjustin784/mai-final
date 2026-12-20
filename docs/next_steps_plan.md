@@ -101,7 +101,7 @@
 > **進度（2026-12-20 更新）：** 已依此 rubric 重判 120 個**答錯**的回答：judge 看得到該次的完整事實，
 > 違背或沒用到已給事實算 `evidence_utilization`，只有事實沒涵蓋的細節看錯才算 `perception`。
 > 程式是 `classify_errors.py --facts facts/facts.json`，結果在 `errors/gemini-decision-2-facts-aware/`，
-> 表格和結論見 `results_summary.md` 4d。**還沒做：** 36 個答對回答的過程判定、世界知識 subtag、
+> 表格和結論見 `results_summary.md` 4d。**還沒做：** 30 個答對回答的過程判定、世界知識 subtag、
 > 「不確定／事實不足」另記狀態（Decision 只能選一類，目前只能從 low confidence 看出來）。
 
 若重判，judge 必須同時看到圖片、題目、**該次實際提供的完整視覺事實**、標準答案及完整回答，
