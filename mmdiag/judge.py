@@ -92,7 +92,30 @@ response from the start, and check each visual claim against the image and each 
 soundly, or is it right by luck, by a guess, or despite a mistake? If there is a mistake, which category is the \
 earliest decisive one? Small slips that do not affect the answer do not count."""
 
-def prompt_version(correct=False):
+# ---- Wrong answers to questions that came with verified visual facts (run.py --facts) ----
+
+FACTS_CRITERIA = {
+    **CATEGORIES,
+    'perception': 'The first mistake is a visual fact (object, count, colour, position, symbol, relation) that is '
+                  'wrong the first time it is stated, or a decisive visual fact that was never noticed, AND the '
+                  'verified facts given with the question do not settle that fact.',
+    'evidence_utilization': 'The response does not use the evidence it has: it states a visual fact that '
+                            'contradicts the verified facts given with the question, ignores a given fact that '
+                            'decides the answer, guesses, rests on prior knowledge or irrelevant facts, or '
+                            'contradicts what the response itself just established.',
+}
+FACTS_INSTRUCTIONS = """The input shows a vision-language model's response to a visual question; the response \
+was marked wrong. Before the question, the model was given the verified visual facts shown in <verified_facts>; \
+they were checked by people and are correct. Work out from the image why the reference answer is correct, read \
+the response from the start, check each claim against the verified facts and the image, and find the earliest \
+mistake that leads to the wrong answer. Later mistakes that only follow from it do not count. Which category is \
+that earliest decisive mistake? A wrong visual claim that a verified fact had already settled is \
+evidence_utilization, not perception: the model was told the fact and did not use it."""
+
+
+def prompt_version(correct=False, facts=False):
+    if facts:
+        return hashlib.sha256((FACTS_INSTRUCTIONS + json.dumps(FACTS_CRITERIA)).encode()).hexdigest()[:12]
     if correct:
         return hashlib.sha256((CORRECT_INSTRUCTIONS + json.dumps(CORRECT_CRITERIA)).encode()).hexdigest()[:12]
     return hashlib.sha256((SYSTEM + json.dumps(SCHEMA) + DECISION_INSTRUCTIONS).encode()).hexdigest()[:12]
@@ -154,13 +177,15 @@ def encode_image(image, min_pixels=400_000):
     return base64.standard_b64encode(buf.getvalue()).decode()
 
 
-def case_text(row):
+def case_text(row, facts=None):
     """The question, reference answer and response as the judge sees them. The method is never named, so
-    the judge is blind to it."""
+    the judge is blind to it. facts: the verified facts the model was given with the question, if any."""
     question = row['question']
     if row['options']:
         question += '\n' + '\n'.join(f'({c}) {o}' for c, o in zip('ABCDEFGHIJ', row['options']))
-    return (f"<question>\n{question}\n</question>\n\n<reference_answer>{row['answer']}</reference_answer>\n\n"
+    given = ('<verified_facts>\n' + '\n'.join(f'- {f}' for f in facts) + '\n</verified_facts>\n\n'
+             if facts else '')
+    return (given + f"<question>\n{question}\n</question>\n\n<reference_answer>{row['answer']}</reference_answer>\n\n"
             f"<answer_extracted_from_response>{row['extracted']}</answer_extracted_from_response>\n\n"
             f"<response>\n{row['response']}\n</response>")
 

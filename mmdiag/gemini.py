@@ -8,7 +8,8 @@ import json
 import re
 import time
 
-from .judge import CATEGORIES, CORRECT_CRITERIA, CORRECT_INSTRUCTIONS, DECISION_INSTRUCTIONS, LABELS, SCHEMA, SYSTEM, case_text
+from .judge import CATEGORIES, CORRECT_CRITERIA, CORRECT_INSTRUCTIONS, DECISION_INSTRUCTIONS, FACTS_CRITERIA, \
+    FACTS_INSTRUCTIONS, LABELS, SCHEMA, SYSTEM, case_text
 
 
 class DailyLimit(Exception):
@@ -47,13 +48,15 @@ def ask_llm(client, model, row, image_b64, effort):
                                  'output': (usage.candidates_token_count or 0) + (usage.thoughts_token_count or 0)}}
 
 
-def ask_decision(client, model, row, image_b64, effort=None, correct=False):
-    instructions, criteria = ((CORRECT_INSTRUCTIONS, CORRECT_CRITERIA) if correct else
+def ask_decision(client, model, row, image_b64, effort=None, correct=False, facts=None):
+    """facts: the verified facts the model was given; the judge sees them and uses the facts-aware rules."""
+    instructions, criteria = ((FACTS_INSTRUCTIONS, FACTS_CRITERIA) if facts else
+                              (CORRECT_INSTRUCTIONS, CORRECT_CRITERIA) if correct else
                               (DECISION_INSTRUCTIONS, CATEGORIES))
     result = client.decisions.create(
         model=model,
         input=[{'type': 'image', 'data': image_b64, 'mime_type': 'image/png'},
-               {'type': 'text', 'text': case_text(row)}],
+               {'type': 'text', 'text': case_text(row, facts)}],
         questions={'primary': {'type': 'choice', 'instructions': instructions, 'criteria': criteria}})
     feedback = getattr(result, 'prompt_feedback', None)
     if feedback and getattr(feedback, 'block_reason', None):
@@ -79,13 +82,16 @@ def api_status(e):
     return None
 
 
-def judge_all(model, effort, rows_with_images, save, rpm, client=None, sleep=time.sleep, correct=False):
+def judge_all(model, effort, rows_with_images, save, rpm, client=None, sleep=time.sleep, correct=False, facts=None):
     """Judge each (key, info, row, image) and call save(judgment) right away, so an interruption loses
     nothing. Waits when the per-minute limit is hit; stops with DailyLimit when the day's quota is gone."""
     client = client or make_client(model)
-    if correct and not is_decision_model(model):
-        raise ValueError('right answers are only judged by gemini-decision-* models')
-    ask = (lambda *a: ask_decision(*a, correct=True)) if correct else ask_decision if is_decision_model(model) \
+    if (correct or facts) and not is_decision_model(model):
+        raise ValueError('right answers and facts runs are only judged by gemini-decision-* models')
+    if correct and facts:
+        raise ValueError('facts runs are judged on wrong answers only')
+    ask = (lambda c, m, r, *a: ask_decision(c, m, r, *a, facts=facts[r['id']])) if facts else \
+        (lambda *a: ask_decision(*a, correct=True)) if correct else ask_decision if is_decision_model(model) \
         else ask_llm
     failures, gap = {}, 60 / rpm if rpm else 0
     for key, info, row, image_b64 in rows_with_images:

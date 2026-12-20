@@ -191,6 +191,20 @@ class Gemini(unittest.TestCase):
         with self.assertRaises(ValueError):
             judge_all('gemini-4-hydrogen', 'high', [], saved.append, rpm=0, client=fake, correct=True)
 
+    def test_decision_sees_the_given_facts(self):
+        from google.genai._gaos.types.decisions.choicequestion import ChoiceQuestion
+        from mmdiag.gemini import judge_all
+        fake, saved = FakeGemini([]), []
+        judge_all('gemini-decision-2', None, [('k', {}, row('1'), 'aW1n')], saved.append, rpm=0,
+                  client=fake, sleep=lambda s: None, facts={'1': ['There are 12 vertices.']})
+        sent = fake.calls[0]
+        ChoiceQuestion(**sent['questions']['primary'])
+        self.assertIn('<verified_facts>\n- There are 12 vertices.', sent['input'][1]['text'])
+        self.assertIn('contradicts the verified facts', sent['questions']['primary']['criteria']['evidence_utilization'])
+        self.assertEqual(len(saved), 1)
+        with self.assertRaises(ValueError):
+            judge_all('gemini-decision-2', None, [], saved.append, rpm=0, client=fake, correct=True, facts={'1': []})
+
 
 if __name__ == '__main__':
     unittest.main()

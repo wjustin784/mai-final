@@ -214,7 +214,7 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
    - 另外拿掉 1 題：VisualPuzzles 1122 的規則就是「圖形有沒有連在一起」，事實本身等於答案。
    - 最後用 **39 題：MathVision 25、VisualPuzzles 14**。VisualPuzzles 很多題的事實本身就是答案，所以題數比較少。
 4. 4 個方法都重跑這 39 題，事實放在題目前面：`python run.py --dataset visualpuzzles mathvision --method baseline pai vcd vti --facts facts/facts.json`。結果在 `results_facts/`。
-5. 剩下的錯題用 Decision 分類，表格指令是 `python facts_table.py`。
+5. 剩下的錯題用 Decision 分類，判題時一併給它看模型拿到的事實（`python classify_errors.py --facts facts/facts.json --submit --model gemini-decision-2`）。表格指令是 `python facts_table.py`。
 
 ### 結果
 
@@ -234,23 +234,53 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
 | VCD | 3 → 2 | 4 → 5 |
 | VTI | 1 → 3 | 3 → 4 |
 
-給了事實之後還是答錯的題目，Decision 的分類：
-- baseline：perception 20、reasoning 7、其他 2。
-- PAI：perception 23、reasoning 8。
-- VCD：reasoning 15、perception 15。
-- VTI：perception 16、reasoning 11、其他 3。
+### 給了事實還是答錯：錯在哪裡（判題看得到事實，2026-12-20 重判）
+
+第一次分類時，判題模型**沒看到**題目附的事實，所以「明明給了正確事實，模型卻講錯」也被算成 perception。這次重判做了兩個改動：
+- 判題輸入多了模型拿到的事實（`<verified_facts>`）。
+- 規則改為：模型講出跟事實矛盾的內容，或沒用到決定答案的事實，算 **evidence_utilization（沒用上已有的證據）**；只有事實沒涵蓋到的地方看錯，才算 perception。
+
+全部 120 個錯誤回答重判，沒有失敗：
+
+| | 第一次（判題看不到事實） | 重判（判題看得到事實） |
+|---|---|---|
+| perception | 74 | **1** |
+| evidence_utilization | 3 | **59** |
+| reasoning | 41 | **60** |
+| memory_access | 2 | 0 |
+
+原本 74 個 perception，有 51 個變成 evidence_utilization、22 個變成 reasoning。重判的信心：high 36、medium 70、low 14。
+
+各方法（兩個 dataset 合計，給了事實還是答錯、而且沒有被截斷的回答）：
+
+| | 答錯 | evidence_utilization | reasoning | perception |
+|---|---|---|---|---|
+| baseline | 29 | 11 | **18** | 0 |
+| PAI | 31 | **24** | 7 | 0 |
+| VCD | 30 | 9 | **20** | 1 |
+| VTI | 30 | 15 | 15 | 0 |
+
+再看 baseline 和方法**都答錯**的題目，比較誰比較常「不用給它的事實」（McNemar）：
+
+| | 都答錯 | 只有方法不用事實 | 只有 baseline 不用事實 | p |
+|---|---|---|---|---|
+| PAI | 23 | **11** | 1 | **0.0063**（Holm 校正 3 個比較後 0.019） |
+| VTI | 24 | 6 | 2 | 0.29 |
+| VCD | 26 | 4 | 5 | 1 |
+
+抽查例子：
+- PAI，MathVision 92：事實寫「格子上方有一個朝右的箭頭」，PAI 寫成「朝上的箭頭」，接著推出錯的走法。
+- PAI，VisualPuzzles 780：事實逐格列出 4×4 格子裡的符號，PAI 沒有使用，只說「每行每列混著四種符號」，然後猜了答案。
+- 判成 reasoning 的題目，事實多半照抄正確，錯在推理或計算。例如 MathVision 270 用了「12 個頂點」，卻套用平面多邊形的內角和公式，但事實寫了這個多邊形不是平的。
 
 ### 發現
 1. **把正確的視覺事實告訴模型，baseline 也只多答對 8 / 39 題。** 所以這些題目的瓶頸不只是「看錯圖」。
-2. **模型常常不用、甚至違背給它的事實。** 例如：
-   - MathVision 270：事實寫「12 個頂點、12 條邊」，模型寫「這是六邊形，因為有 12 個頂點」。
-   - MathVision 351：事實逐點描述了每張圖的走勢，模型描述的卻是另一種走勢。
-   
-   Decision 是拿回答跟圖比對來判斷，所以這類錯誤仍被歸為 perception。但更精確的說法是：**模型沒有用上已經給它的正確證據**。這比較接近 evidence_utilization（不用證據），或者是語言先驗蓋過了輸入。
-3. **方法加事實沒有比 baseline 加事實好**（7–8 題 vs 8 題）。沒有證據顯示 PAI、VCD、VTI 能幫助模型使用證據或推理。
-4. 結合 4b 和 4c：這三個方法主要是改變模型「怎麼看」，而且常常變差；它們沒有改善模型使用證據、做推理的能力，而後者才是很多題目真正的瓶頸。
+2. **給了事實之後，剩下的錯誤幾乎都不是「看錯」**：一半是推理錯（reasoning 60），一半是沒用上給它的事實（evidence_utilization 59），perception 只剩 1 個。也就是說，事實確實讓推理問題浮現出來，但同樣多的錯誤是模型不用、甚至違背我們給它的正確證據。
+3. **PAI 最常不用給它的事實**：PAI 答錯的 31 題中有 24 題是 evidence_utilization；在兩者都答錯的題目上，PAI 不用事實的情況明顯比 baseline 多（11 比 1，p=0.0063）。PAI 會放大模型對圖片的注意力，一個合理的解釋是：它讓模型更相信自己對圖的（錯誤）解讀，壓過了文字裡的正確事實。baseline 和 VCD 剩下的錯誤則以 reasoning 為主。
+4. **方法加事實沒有比 baseline 加事實好**（7–8 題 vs 8 題）。沒有證據顯示 PAI、VCD、VTI 能幫助模型使用證據或推理；PAI 在「使用文字給的證據」上反而更差。
+5. 結合 4b 和 4c：這三個方法主要是改變模型「怎麼看」，而且常常變差；它們沒有改善模型使用證據、做推理的能力，而後者才是很多題目真正的瓶頸。
 
-**限制：** 只有 39 題，每格差距都不顯著（McNemar p 都 ≥ 0.12）；Decision 的分類沒有考慮「題目已經給了事實」，所以 perception 和 evidence_utilization 的界線在這裡不可靠；後續重判可參考 [facts-aware rubric 建議（待實作）](next_steps_plan.md#後續判題注意已給視覺事實時的-rubric待實作2026-12-20)；事實由 Claude 撰寫、經過人工確認，但可能仍有遺漏。
+**限制：** 只有 39 題，正確率的差距都不顯著（McNemar p 都 ≥ 0.12）。看得到事實的判題規則沒有用人工標註驗證過，而且 reasoning 和 evidence_utilization 的界線本來就比較模糊（重判有 14 個是 low confidence）。PAI 的 p=0.0063 是在 23 題上算的，應視為需要更多題目確認的線索。事實由 Claude 撰寫、經過人工確認，但可能仍有遺漏。舊的分類（判題看不到事實）保留在 `errors/gemini-decision-2-facts/`。判題規則依照組員的 [facts-aware rubric 建議](next_steps_plan.md#後續判題注意已給視覺事實時的-rubric待實作2026-12-20)；其中「答對的回答也重判」和「不確定／事實不足」另記狀態兩項還沒做。
 
 ## 5. 限制
 

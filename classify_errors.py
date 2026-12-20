@@ -6,6 +6,7 @@
   python classify_errors.py --sample 50 --submit --model gemini-decision-2
   python classify_errors.py --submit [--model ...]                          # everything not judged yet
   python classify_errors.py --correct --submit --model gemini-decision-2    # right answers: sound, or lucky?
+  python classify_errors.py --facts facts/facts.json --submit --model gemini-decision-2   # the facts reruns
 
 --sample 50 judges exactly the answers on `label_errors.py sheet --n 50`, so the judges can be compared
 with people. --limit 10 instead takes the errors on the first 10 questions of each dataset. Each model writes to its own
@@ -13,6 +14,9 @@ folder, errors/<model>/. Safe to interrupt: running the same command again carri
 Claude goes through the Message Batches API (half price); Gemini one request at a time.
 --correct judges the right answers instead (Decision models only, written to errors/<model>-correct/): 'sound',
 or the category of the mistake the response got right despite.
+--facts judges the wrong answers of the reruns with verified facts (results_facts/, Decision models only, written
+to errors/<model>-facts-aware/). The judge sees the facts the model was given, and a claim that contradicts one
+counts as evidence_utilization, not perception.
 """
 import argparse
 import json
@@ -52,7 +56,8 @@ def run_gemini(args, todo):
             f.write(json.dumps(judgment, ensure_ascii=False) + '\n')
 
     try:
-        failures = judge_all(args.model, args.effort, with_images(todo), save, args.rpm, correct=args.correct)
+        failures = judge_all(args.model, args.effort, with_images(todo), save, args.rpm, correct=args.correct,
+                             facts=args.facts)
     except DailyLimit as e:
         print(f'Daily free quota used up; run the same command tomorrow to continue.\n{e}')
         return
@@ -68,17 +73,25 @@ def main():
     ap.add_argument('--limit', type=int, help='only the first N questions of each dataset')
     ap.add_argument('--sample', type=int, help='only the N answers of the labelling sheet of that size')
     ap.add_argument('--correct', action='store_true', help='judge right answers: sound, or right by luck?')
+    ap.add_argument('--facts', help='JSON {id: [fact, ...]} the reruns used: judge results_facts/ seeing the facts')
     ap.add_argument('--submit', action='store_true', help='really send the requests (costs money)')
     ap.add_argument('--model', default='claude-opus-5-5',
                     help='claude-*, gemini-decision-*, or another gemini-* model')
     ap.add_argument('--effort', default='high', choices=['low', 'medium', 'high', 'xhigh', 'max'],
                     help='how hard the judge thinks (Gemini: thinking level; ignored by Decision models)')
     ap.add_argument('--rpm', type=float, default=10, help='Gemini only: at most this many requests a minute')
-    ap.add_argument('--results', default=os.path.join(ROOT, 'results'))
+    ap.add_argument('--results', help='default: results/, or results_facts/ with --facts')
     ap.add_argument('--out', help='default: errors/<model>')
     ap.add_argument('--poll', type=float, default=30, help='seconds between status checks')
     args = ap.parse_args()
-    args.out = args.out or os.path.join(ROOT, 'errors', args.model + ('-correct' if args.correct else ''))
+    args.results = args.results or os.path.join(ROOT, 'results_facts' if args.facts else 'results')
+    args.out = args.out or os.path.join(ROOT, 'errors', args.model + ('-correct' if args.correct else
+                                                                      '-facts-aware' if args.facts else ''))
+    if args.facts:
+        if not args.model.startswith('gemini-decision') or args.correct or args.sample:
+            ap.error('--facts needs a gemini-decision-* model, and goes with neither --correct nor --sample')
+        with open(args.facts) as f:
+            args.facts = json.load(f)
     if args.correct and not args.model.startswith('gemini-decision'):
         ap.error('--correct needs a gemini-decision-* model')
     if args.correct and args.sample:
@@ -89,7 +102,7 @@ def main():
     if gemini and 'decision' in args.model:
         args.effort = None
 
-    config = {'model': args.model, 'effort': args.effort, 'prompt_version': prompt_version(args.correct)}
+    config = {'model': args.model, 'effort': args.effort, 'prompt_version': prompt_version(args.correct, bool(args.facts))}
     config_path = os.path.join(args.out, 'config.json')
     if read_json(config_path, config) != config:
         ap.error(f'{args.out} holds judgments made with other settings ({config_path}). '
@@ -115,7 +128,8 @@ def main():
         keep = {key for key, _ in pick(args.results, args.sample)}
     select = correct_to_judge if args.correct else errors_to_judge
     todo = {d: {k: r for k, r in select(args.results, d, args.limit).items()
-                if k not in done and (keep is None or k in keep)} for d in args.dataset}
+                if k not in done and (keep is None or k in keep)
+                and (not args.facts or r['id'] in args.facts)} for d in args.dataset}
     for d, rows in todo.items():
         print(f'{d:14s} {len(rows):5d} answers to judge')
     n = sum(map(len, todo.values()))
