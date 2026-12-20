@@ -1,0 +1,161 @@
+{
+  "seed": 42,
+  "model": {
+    "name": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "dtype": "bfloat16",
+    "min_pixels": 200704,
+    "max_pixels": 1003520
+  },
+  "prompt": "cot",
+  "decode": {
+    "max_new_tokens": 1024,
+    "batch_size": 8
+  },
+  "method": "vti",
+  "params": {
+    "alpha_image": 0.9,
+    "alpha_text": 0.4,
+    "num_demos": 50,
+    "num_trials": 50,
+    "mask_ratio": 0.99,
+    "demo_max_pixels": 200704
+  },
+  "facts": {
+    "visualpuzzles_570": [
+      "Origin shows two dogs each biting and pulling on the same rope.",
+      "Analogy shows a man in a life vest and cap pulling a thick rope by hand.",
+      "Origin' shows a light-colored dog with one hind leg raised outward, standing over a sheet of cardboard/paper, in a urinating posture.",
+      "Candidate A shows a black-and-white dog with a hind leg lifted next to a red fire hydrant on dirt.",
+      "Candidate B shows four men in military uniforms standing in a row facing a bush, with black censor boxes placed at their groin level.",
+      "Candidate C shows a pug on a blue leash with its nose down on the grass beside a red fire hydrant; the image has a stock-photo watermark.",
+      "Candidate D shows a uniformed soldier holding a rifle with bayonet upright, standing beside a white stone monument."
+    ],
+    "visualpuzzles_764": [
+      "The image is a side view of 5 rectangular blocks stacked vertically, all centred on roughly the same vertical axis (x \u2248 448).",
+      "Block 1 (top, olive outline) spans horizontally from about x=148 to x=748, a width of about 600.",
+      "Block 2 (second from top, purple outline, nearly square) spans from about x=379 to x=517, a width of about 138.",
+      "Block 3 (middle, purple outline) spans from about x=217 to x=679, a width of about 462.",
+      "Block 4 (second from bottom, dark maroon outline) spans from about x=126 to x=771, a width of about 645.",
+      "Block 5 (bottom, greyish-olive outline) spans from about x=333 to x=563, a width of about 230."
+    ],
+    "visualpuzzles_667": [
+      "Each option is a net of six square faces; each face holds either one black circle or one black square.",
+      "Option A has a staircase layout: a bottom row of three faces and a top row of three faces, with the top row starting above the third bottom face.",
+      "Option A bottom row, left to right: a circle at the bottom-right of face 1, a square at the left edge of face 2, and a circle centered in face 3.",
+      "Option A top row, left to right: a circle at the right edge of the first face (above bottom face 3), a square in the top-right corner of the next face, and a square centered in the last face.",
+      "Option B has one face on top at the left, a middle row of three faces, and a bottom row of two faces starting under the third middle face.",
+      "Option B faces: the top face has a square in its top-right corner. The middle row, left to right, has a circle at the lower-left edge, a centered square, and a centered circle. The bottom row has a square at the bottom edge center (under the centered circle), then a circle at the right edge.",
+      "Option C has one face on top at the left, a middle row of four faces, and one face below the fourth middle face.",
+      "Option C faces: the top face has a circle at the lower part of its left edge. The middle row, left to right, has a square at the top edge (horizontally centred), a centered square, a square at the lower-left touching the bottom edge, and a circle at the left edge. The face below the fourth face has a centered circle.",
+      "Option D has a cross layout: a middle row of four faces, with one face above and one face below the third face.",
+      "Option D faces: the top face has a circle in its top-left corner. The middle row, left to right, has a circle at the left edge, a square at the top edge, a centered square, and a square at the lower-left corner. The bottom face has a centered circle."
+    ],
+    "visualpuzzles_383": [
+      "Origin shows a white pickup truck towing a small wooden tiny house on a wheeled trailer.",
+      "Analogy shows a white tow truck towing a crashed red sports car.",
+      "Origin' shows a mobile home on fire, with flames and smoke and firefighters in gear beside it.",
+      "Candidate A shows a white pickup truck in a parking lot with cars on a trailer behind it.",
+      "Candidate B shows a firefighter at night next to a car engulfed in flames.",
+      "Candidate C shows a crane lifting a white portable building or mobile home.",
+      "Candidate D shows a mobile home being lifted or moved among trees."
+    ],
+    "visualpuzzles_1107": [
+      "The figure is a honeycomb of 11 hexagons in three rows: 4 in the top row, 3 in the middle row, and 4 in the bottom row.",
+      "The middle-row hexagons sit offset between the top and bottom rows, so each middle hexagon touches two top hexagons and two bottom hexagons.",
+      "The top-left hexagon contains 6 and the top-right hexagon contains a question mark.",
+      "The bottom-left hexagon contains 4 and the bottom-right hexagon contains 11.",
+      "All other hexagons are empty: the two middle hexagons of the top row, all three hexagons of the middle row, and the two middle hexagons of the bottom row.",
+      "There are 6 bold black dots, 3 in an upper row and 3 in a lower row.",
+      "Number the hexagons left to right: top T1\u2013T4, middle M1\u2013M3, bottom B1\u2013B4. The upper dots are at the shared corners of T1, T2 and M1; of T2, T3 and M2; and of T3, T4 and M3.",
+      "The lower dots are at the shared corners of M1, B1 and B2; of M2, B2 and B3; and of M3, B3 and B4."
+    ],
+    "visualpuzzles_1039": [
+      "Origin shows a horse in a stable with several people working around it; the horse wears a white covering on its head and blue wraps on its legs.",
+      "Analogy shows two human babies sitting together on a white cushion under a pink blanket.",
+      "Origin' shows an adult brown horse standing in a dry field with a small foal beside it.",
+      "In Origin', the foal's head is under the adult horse's belly, at the udder area.",
+      "Candidate A shows a smiling woman sitting in a hospital-like room holding a baby wrapped in a blanket on her lap.",
+      "Candidate B shows a baby with its mouth at a woman's bare breast, breastfeeding, with the baby's hand resting on her chest.",
+      "Candidate C shows a painting of a warrior with a spear riding a chariot pulled by a dark horse, with a fortress in the background.",
+      "Candidate D shows a large herd of wildebeest crossing a river, with dust in the air."
+    ],
+    "visualpuzzles_1137": [
+      "Origin shows a fox leaping in mid-air above grass, with its front paws tucked and its head pointed downward.",
+      "Analogy shows a white lemur (sifaka) leaping in mid-air above reddish-brown dirt, with its arms raised.",
+      "Origin' shows a fox with its mouth wide open, as in a yawn, among dark vegetation.",
+      "Candidate A shows a monkey in mid-air or jumping, surrounded by splashing water droplets.",
+      "Candidate B shows a fox with its eyes closed and its nose against a yellow daffodil.",
+      "Candidate C shows a fox behind a glass pane with its tongue pressed against the glass.",
+      "Candidate D shows a monkey lying on its back with its mouth wide open, as in a yawn, while another monkey sits behind it."
+    ],
+    "visualpuzzles_4": [
+      "Image1 shows two separate blocks, each made of two cubes stacked vertically (a 1\u00d72 domino shape).",
+      "Figure (A) has four cubes: a vertical column of three cubes on the left, plus one cube on the bottom row to the right of the column's bottom cube.",
+      "Figure (B) has four cubes: a bottom row of three cubes side by side, plus one cube on top of the middle cube.",
+      "Figure (C) has four cubes arranged in a 2\u00d72 square: two cubes on the bottom row and two cubes directly on top of them.",
+      "Figure (D) has four cubes: two cubes in front, one cube behind the second cube, and one cube on top of the back cube."
+    ],
+    "visualpuzzles_1034": [
+      "Origin shows a man in a white shirt pulling on a loosened brown necktie around his neck.",
+      "Analogy shows a single hand gripping and pulling a thick rope horizontally.",
+      "Origin' shows a boy in a light-blue shirt and dark necktie looking upward while an adult's two hands tie or adjust the knot of the necktie at his collar.",
+      "Candidate A shows hands tying or adjusting a striped blue necktie at a shirt collar.",
+      "Candidate B shows a close-up of a blue-and-white striped necktie being knotted, with a hand at the knot.",
+      "Candidate C shows two hands tying a white rope or cord into a figure-eight shaped knot against a dark background.",
+      "Candidate D shows three men in blue shirts straining as they pull on a rope, as in a tug-of-war."
+    ],
+    "visualpuzzles_780": [
+      "Image1 is a rectangle made of two equal square cells side by side (a domino shape).",
+      "Image2 is a 4x4 grid of square cells, each containing one black symbol.",
+      "Row 1 (top), left to right: club, upright star, club, heart.",
+      "Row 2, left to right: diamond, club, upside-down spade, heart.",
+      "Row 3, left to right: diamond turned sideways, tilted star, club, upside-down heart.",
+      "Row 4, left to right: diamond, heart rotated to point right, club, spade rotated to point right.",
+      "Option A is a domino with a star and a spade.",
+      "Option B is a domino with a star and a club.",
+      "Option C is a domino with two stars.",
+      "Option D is a domino with a heart and a diamond."
+    ],
+    "visualpuzzles_534": [
+      "The image shows five rectangles stacked vertically, touching or nearly touching, all centered on roughly the same vertical axis.",
+      "Top rectangle (dark blue) spans horizontally from about x=222 to x=674.",
+      "Second rectangle (dark green) spans from about x=190 to x=706.",
+      "Third (middle) rectangle (brown) spans from about x=126 to x=771 and is the widest.",
+      "Fourth rectangle (green) spans from about x=254 to x=642.",
+      "Fifth (bottom) rectangle (olive/gold) spans from about x=319 to x=577 and is the narrowest.",
+      "All rectangles have roughly the same height (about 128-134 pixels)."
+    ],
+    "visualpuzzles_282": [
+      "The top row has five boxes: four figures followed by a question mark in the fifth box.",
+      "Box 1 is a flat triangle with 3 sides.",
+      "Box 2 is a pyramid drawn with a 4-sided base (back base edges dashed) and one apex, so it has triangular side faces.",
+      "Box 3 is a flat pentagon with 5 sides.",
+      "Box 4 is a triangular prism: two triangular end faces joined by rectangular faces.",
+      "Option A has a triangular bottom face (front edge solid, two dashed edges to a hidden back corner) and three vertical edges (left, right, and a dashed one at the back). Its top is made of sloping faces: two edges run from the top of the left vertical edge up to the back-top corner, and the top of the right vertical edge connects horizontally to an extra corner on the front top edge, which is joined to the back-top corner.",
+      "Option B is a pyramid with a 4-sided base and one apex.",
+      "Option C is a box-like solid with a slanted side, a small top face and a larger bottom face.",
+      "Option D is a pyramid with a 5-sided base and one apex."
+    ],
+    "visualpuzzles_961": [
+      "Each panel shows a grid of 3 columns and 3 rows; the cells are wider than they are tall (roughly twice as wide as tall).",
+      "In every panel, cars fill the 3 cells of the top row and the 3 cells of the bottom row; the middle row is empty.",
+      "S is at the bottom-left corner of the grid and F is at the top-right corner.",
+      "Route A: right one cell width along the bottom edge, up one cell height, a straight diagonal across the middle row from the left end of column 2 to the right edge, then up one cell height along the right edge to F.",
+      "Route B: up one cell height along the left edge, a straight diagonal across the whole middle row from the left edge to the right edge, then up one cell height along the right edge to F.",
+      "Route C: right one cell width along the bottom edge, up one cell height, a diagonal across one middle-row cell (column 2), up one cell height, then right one cell width along the top edge to F.",
+      "Route D: right two cell widths along the bottom edge, up the full three-row height on the line between columns 2 and 3, then right one cell width along the top edge to F.",
+      "In every route, the diagonal segments cross only the empty middle row and do not pass through any car cell."
+    ],
+    "visualpuzzles_197": [
+      "The figure is one large triangle with a horizontal base and its apex at the top centre; its two slanted sides rise at 45 degrees.",
+      "The base is divided into four equal segments by three interior points; the two ends of the base are the triangle's corners.",
+      "From each of the three interior base points, one straight line rises up-left and one rises up-right at 45 degrees; each line runs all the way to a slanted side of the large triangle.",
+      "The line from the first interior base point (from the left) going up-right reaches the right side; the one going up-left reaches the left side after one unit.",
+      "The line from the middle base point goes up-left to the left side and up-right to the right side.",
+      "The line from the third interior base point going up-left reaches the left side; the one going up-right reaches the right side after one unit.",
+      "Along the base there are four small triangular regions, each with one base segment as its base and its top vertex at a line crossing one unit up.",
+      "Above these, the lines form diamond-shaped (square) cells arranged in rows of 3, 2 and 1 from bottom to top.",
+      "The question states there are seven squares in the picture."
+    ]
+  }
+}

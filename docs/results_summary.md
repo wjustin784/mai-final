@@ -201,6 +201,57 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
 
 **限制：** Decision 只根據寫出來的推理過程判斷；拿來比對的 667 組配對偏向猜對的題目，在一般題目上的一致率可能不同；沒有人工確認。
 
+## 4d. 把正確的視覺事實直接告訴模型（2026-12-20 新增）
+
+**問題：** 如果瓶頸真的是「看錯圖」，那把正確的視覺事實寫在題目前面，模型應該就會答對。方法加上事實之後，如果比 baseline 加事實更好，就代表方法對推理也有幫助。
+
+**做法：**
+1. 選題：baseline 答錯、Decision 判為 perception 的題目，VisualPuzzles 和 MathVision 各 30 題（`make_facts.py`）。
+2. Claude 為每題寫出解題需要的視覺事實，規定不能寫答案、規則或結論。
+3. 兩位組員各自確認（`review_facts.py`），兩人都標「正確」的題目才用。
+   - 兩人判定一致率 87%（52/60）。
+   - 都標正確的有 40 題；其中 17 題兩人改的文字不同，逐題決定用哪個版本，有爭議的看原圖確認。
+   - 另外拿掉 1 題：VisualPuzzles 1122 的規則就是「圖形有沒有連在一起」，事實本身等於答案。
+   - 最後用 **39 題：MathVision 25、VisualPuzzles 14**。VisualPuzzles 很多題的事實本身就是答案，所以題數比較少。
+4. 4 個方法都重跑這 39 題，事實放在題目前面：`python run.py --dataset visualpuzzles mathvision --method baseline pai vcd vti --facts facts/facts.json`。結果在 `results_facts/`。
+5. 剩下的錯題用 Decision 分類，表格指令是 `python facts_table.py`。
+
+### 結果
+
+| | 沒給事實 答對 | 給了事實 答對 |
+|---|---|---|
+| baseline | 0 / 39（選題條件） | **8 / 39（21%）** |
+| PAI | 7 / 39 | 8 / 39 |
+| VCD | 7 / 39 | 7 / 39 |
+| VTI | 4 / 39 | 7 / 39 |
+
+分 dataset：
+
+| | VisualPuzzles（14 題） | MathVision（25 題） |
+|---|---|---|
+| baseline | 0 → 4 | 0 → 4 |
+| PAI | 3 → 5 | 4 → 3 |
+| VCD | 3 → 2 | 4 → 5 |
+| VTI | 1 → 3 | 3 → 4 |
+
+給了事實之後還是答錯的題目，Decision 的分類：
+- baseline：perception 20、reasoning 7、其他 2。
+- PAI：perception 23、reasoning 8。
+- VCD：reasoning 15、perception 15。
+- VTI：perception 16、reasoning 11、其他 3。
+
+### 發現
+1. **把正確的視覺事實告訴模型，baseline 也只多答對 8 / 39 題。** 所以這些題目的瓶頸不只是「看錯圖」。
+2. **模型常常不用、甚至違背給它的事實。** 例如：
+   - MathVision 270：事實寫「12 個頂點、12 條邊」，模型寫「這是六邊形，因為有 12 個頂點」。
+   - MathVision 351：事實逐點描述了每張圖的走勢，模型描述的卻是另一種走勢。
+   
+   Decision 是拿回答跟圖比對來判斷，所以這類錯誤仍被歸為 perception。但更精確的說法是：**模型沒有用上已經給它的正確證據**。這比較接近 evidence_utilization（不用證據），或者是語言先驗蓋過了輸入。
+3. **方法加事實沒有比 baseline 加事實好**（7–8 題 vs 8 題）。沒有證據顯示 PAI、VCD、VTI 能幫助模型使用證據或推理。
+4. 結合 4b 和 4c：這三個方法主要是改變模型「怎麼看」，而且常常變差；它們沒有改善模型使用證據、做推理的能力，而後者才是很多題目真正的瓶頸。
+
+**限制：** 只有 39 題，每格差距都不顯著（McNemar p 都 ≥ 0.12）；Decision 的分類沒有考慮「題目已經給了事實」，所以 perception 和 evidence_utilization 的界線在這裡不可靠；事實由 Claude 撰寫、經過人工確認，但可能仍有遺漏。
+
 ## 5. 限制
 
 - 原三個 dataset 各抽 300 題，GQA 為 600 題；樣本仍有限，小幅差異可能無法可靠區分。
@@ -216,4 +267,4 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
 
 ---
 
-重現方式：`python summarize.py`（正確率）、`python error_table.py --errors errors/gemini-decision-2`（錯誤分類）、`python correct_table.py`（答對的題目）。判題結果在 `errors/`，人工標註在 `labels/`。
+重現方式：`python summarize.py`（正確率）、`python error_table.py --errors errors/gemini-decision-2`（錯誤分類）、`python correct_table.py`（答對的題目）、`python facts_table.py`（視覺事實實驗）。判題結果在 `errors/`，人工標註在 `labels/`。
