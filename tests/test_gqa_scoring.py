@@ -23,7 +23,7 @@ class CodexScoring(unittest.TestCase):
     def test_complete_saved_review(self):
         data = json.loads((ROOT / 'labels/gqa_codex.json').read_text())
         self.assertEqual(data['protocol'], GQA_SCORING_PROTOCOL)
-        self.assertEqual(len({q['id'] for q in data['questions']}), 300)
+        self.assertEqual(len({q['id'] for q in data['questions']}), 600)
         counts = dict.fromkeys(('baseline', 'pai', 'vcd', 'vti'), 0)
         for q in data['questions']:
             self.assertEqual(set(q['judgments']), set(counts))
@@ -32,7 +32,10 @@ class CodexScoring(unittest.TestCase):
                 self.assertEqual(len(j['response_sha256']), 64)
                 self.assertIsInstance(j['answer_read'], str)
                 counts[method] += j['correct']
-        self.assertEqual(counts, dict(zip(counts, (207, 206, 197, 178))))
+        self.assertEqual(counts, dict(zip(counts, (393, 387, 376, 345))))
+        initial = {m: sum(q['judgments'][m]['correct'] for q in data['questions'][:300]) for m in counts}
+        self.assertEqual(initial, dict(zip(counts, (207, 206, 197, 178))))
+        self.assertEqual([b['questions'] for b in data['review_batches']], [300, 300])
         # Building the index also checks duplicate response hashes for conflicts.
         self.assertTrue(_gqa_judgments())
 

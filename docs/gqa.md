@@ -109,10 +109,27 @@ several questions may share an image. This is the balanced validation subset,
 not the full GQA test benchmark and not a subset guaranteed to contain crowds.
 Question types are preserved so relation-heavy cases can be examined separately.
 
+## 5. Extend an existing 300-question run to 600
+
+Keep the same seed, settings, output directory, and four existing result files.
+For the saved batch-size-2 experiments:
+
+```bash
+python check_gqa.py --limit 600 --manifest cache/gqa/selection600.json
+python run.py --dataset gqa --method baseline pai vti vcd \
+  --config configs/default.yaml --limit 600 --batch-size 2 --out results_gqa
+```
+
+Sampling is nested and the runner skips saved question IDs, appending 300 new
+responses per method. It does not overwrite the first 300. A different config
+causes a resume error. Preserve the selection manifest and return the four full
+JSONL files and config files for scoring. Unknown new generations remain pending
+Codex review; rerunning inference alone does not produce reviewed correctness.
+
 ## Scoring and current results
 
-GQA now uses **`codex_answer_match_v1`**. Codex reviewed **all 1,200 saved
-responses** (300 questions × baseline/PAI/VCD/VTI) for answer equivalence against
+GQA now uses **`codex_answer_match_v1`**. Codex reviewed **all 2,400 saved
+responses** (600 questions × baseline/PAI/VCD/VTI) for answer equivalence against
 the question and reference. The earlier exact matcher rejected valid sentences;
 the subsequent format-normalization rules still missed equivalent answers.
 Both are superseded for GQA. The original three benchmarks retain their existing
@@ -137,22 +154,37 @@ complete official GQA evaluation suite.
 - Borderlines (for example clothing synonyms, mixed color names, and implicit
   spatial answers) are documented in the manifest for later review.
 
-| Method | Correct / 300 | Accuracy | Fixed | Broken | Net | McNemar p |
+| Method | Correct / 600 | Accuracy | Fixed | Broken | Net | McNemar p |
 |---|---:|---:|---:|---:|---:|---:|
-| baseline | 207 | 69.0% | — | — | — | — |
-| PAI | 206 | 68.7% | 17 | 18 | −1 | 1.000 |
-| VCD | 197 | 65.7% | 17 | 27 | −10 | 0.174 |
-| VTI | 178 | 59.3% | 18 | 47 | −29 | 0.000422 |
+| baseline | 393 | 65.5% | — | — | — | — |
+| PAI | 387 | 64.5% | 37 | 43 | −6 | 0.576 |
+| VCD | 376 | 62.7% | 32 | 49 | −17 | 0.0748 |
+| VTI | 345 | 57.5% | 43 | 91 | −48 | 0.0000411 |
 
-PAI is essentially tied with baseline; VCD has lower point accuracy without a
-significant paired difference. VTI declines by 9.7 percentage points; its paired
-p-value remains significant after Holm correction across the 12 comparisons
-in four datasets (adjusted p=0.00507). These tests condition on the saved Codex
-labels; they do not measure judgment uncertainty. The sample contains 293 unique
-images, so question-level tests may be optimistic when errors cluster by image.
-All four runs share question IDs, references, prompts, and model/decode settings;
-GQA used batch size 2. No response hit the token limit. Seven PAI responses have
-no standard final-answer line and were reviewed from their full text.
+PAI and VCD have lower point accuracy without significant paired differences at
+0.05. VTI declines by 8.0 percentage points; its paired p-value remains significant
+after Holm correction across the 12 comparisons in four datasets (adjusted
+p=0.000493). These tests condition on the saved Codex labels and do not measure
+judgment uncertainty. The sample contains 574 unique images; question-level tests
+may be optimistic when errors cluster by image. All four runs share question IDs,
+references, prompts, and model/decode settings; GQA used batch size 2.
+
+The first 300 judgments are unchanged. The additional 300 were reviewed with the
+same policy on 2026-12-20; they share no question IDs with the first batch.
+
+| Batch | Baseline | PAI (fixed / broken) | VCD (fixed / broken) | VTI (fixed / broken) |
+|---|---:|---:|---:|---:|
+| First 300 | 207/300 | 206/300 (17 / 18) | 197/300 (17 / 27) | 178/300 (18 / 47) |
+| Added 300 | 186/300 | 181/300 (20 / 25) | 179/300 (15 / 22) | 167/300 (25 / 44) |
+
+The new batch is descriptively harder for all four methods; this is not evidence
+of a causal batch effect. We did not add error-type labels. Four VTI responses in
+the added batch hit the 1,024-token limit. Three provide no unambiguous committed
+answer; one repeatedly asserts a couch exists and earns credit for the existence
+question. Truncation does not automatically determine correctness. Fourteen PAI
+responses across both batches lack a standard final-answer line and were reviewed
+from their full text. Borderline and truncated cases are documented in the
+judgment manifest.
 
 Apply these frozen judgments to the saved run files without model inference:
 
@@ -164,6 +196,9 @@ python summarize.py --results results_gqa
 The migration validates coverage before writing, backs up originals once under
 `results_gqa_original/gqa/`, and updates only GQA's scoring fields and config
 protocol. Responses, prompts, references, and inference measurements are unchanged.
+For this extension, incoming 600-question files are also preserved under
+`results_gqa_600_original/gqa/`, and the prior scored 300 under
+`results_gqa_300_codex/gqa/`. The original 300 backup is never overwritten.
 Local `results_gqa/`, backups, and `results_review/` remain git-ignored; the
 judgment manifest and migration code are tracked so another checkout can replay
 these results against the same downloaded JSONL files.
@@ -177,7 +212,8 @@ Review new responses and extend the manifest before reporting their accuracy.
 Migrate old runs before resuming them because the config protocol changed.
 
 The local `results_review/index.html` displays these Codex judgments directly,
-with no scorer selector. Original files remain available for provenance. Its
+with no scorer selector. The **GQA sample** filter shows all 600, the original
+300, or the added 300. Original files remain available for provenance. Its
 builder and statistics scripts can be rerun locally after migration.
 
 ## Offline loader tests

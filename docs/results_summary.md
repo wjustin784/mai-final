@@ -2,7 +2,7 @@
 
 2026-12-19 · Group 23 · Qwen2.5-VL-7B-Instruct
 
-> **GQA 評分更新**：exact match 與格式正規化會漏判等價答案，現改由 Codex 審閱全部 1,200 個回答。原有三個 benchmark 的結果及評分不變。政策、凍結標籤及重現方式見 [GQA 說明](gqa.md#scoring-and-current-results)。
+> **GQA 評分更新**：exact match 與格式正規化會漏判等價答案，現改由 Codex 審閱全部 2,400 個回答（600 題 × 4 種方法）。原有三個 benchmark 的結果及評分不變。政策、凍結標籤及重現方式見 [GQA 說明](gqa.md#scoring-and-current-results)。
 
 **一句話**：三種方法都沒有讓正確率穩定提升；它們修好一些題目，也弄錯差不多數量的其他題目。Qwen 答錯，大多是一開始就把圖看錯（perception），不是後面推錯。
 
@@ -11,7 +11,7 @@
 ## 1. 做了什麼
 
 - **Model**：Qwen2.5-VL-7B-Instruct，greedy decoding。四種方法用同一個 prompt、同樣的長度上限。
-- **Dataset**：每個抽 300 題，固定 seed，分層抽樣。
+- **Dataset**：原三個各抽 300 題；新增 GQA 為 600 題。固定 seed，分層抽樣。
   - VisualPuzzles：視覺推理謎題。
   - Do-You-See-Me：純視覺感知。
   - MathVision testmini：需要看圖的數學題。
@@ -39,21 +39,27 @@
 
 ## 2b. GQA（Codex 答案語意評分）
 
-每個方法 300 題；Codex 檢查全部 1,200 個回答的答案是否與 reference 等價。
+每個方法 **600 題**；Codex 檢查全部 **2,400 個回答**是否與 reference 等價。
+原 300 題的判定不變，另新增 300 題、1,200 個回答的審閱。
 `at the bottom` 與 `bottom` 算對；`player` 與 `baseball player` 不算同樣具體。
 這是答案匹配，不是錯誤分類或推理品質評估，尚未經獨立人工驗證。
 
 | 方法 | 正確率 | 修好 | 弄壞 | 淨變化 |
 |---|---:|---:|---:|---:|
-| baseline | 69.0% (207/300) | — | — | — |
-| PAI | 68.7% (206/300) | 17 | 18 | −1 |
-| VCD | 65.7% (197/300) | 17 | 27 | −10 |
-| VTI | 59.3% (178/300) | 18 | 47 | −29 |
+| baseline | 65.5% (393/600) | — | — | — |
+| PAI | 64.5% (387/600) | 37 | 43 | −6 |
+| VCD | 62.7% (376/600) | 32 | 49 | −17 |
+| VTI | 57.5% (345/600) | 43 | 91 | −48 |
 
-PAI 幾乎持平；VCD 下降但配對檢定不顯著 (p=0.174)。VTI 下降 9.7 個百分點，
-McNemar p=0.000422，四個 dataset 共 12 組比較的 Holm 校正後 p=0.00507。
+新增 300 題的 baseline / PAI / VCD / VTI 答對數為 186 / 181 / 179 / 167；
+PAI 修好/弄壞 20/25，VCD 15/22，VTI 25/44。這批各方法都比前一批低，僅作描述，
+不能據此認定批次造成表現差異。未新增錯誤類型標註。
+
+PAI 與 VCD 的配對差異不顯著 (p=0.576、0.0748)。VTI 下降 8.0 個百分點，
+McNemar p=0.0000411，四個 dataset 共 12 組比較的 Holm 校正後 p=0.000493。
+VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題，並非一律判錯。
 判題的不確定性未納入檢定；同張圖片有多題也可能影響獨立性假設。
-原三個 benchmark 未重新評分，若要調整需另行審查。完整政策見 [GQA](gqa.md#scoring-and-current-results)。
+原三個 benchmark 未重新評分。完整政策與分批結果見 [GQA](gqa.md#scoring-and-current-results)。
 
 ## 3. 錯誤分類：判題 AI 準不準
 
@@ -162,7 +168,7 @@ McNemar p=0.000422，四個 dataset 共 12 組比較的 Holm 校正後 p=0.00507
 
 ## 5. 限制
 
-- 每個 dataset 只抽 300 題，正確率差 10 題以內大多看不出顯著差異。
+- 原三個 dataset 各抽 300 題，GQA 為 600 題；樣本仍有限，小幅差異可能無法可靠區分。
 - 超參數用 LLaVA 的預設值，沒有針對 Qwen 調整。方法沒效，也可能只是參數不適合。
 - 錯誤分類是根據 model **寫出來的推理過程**判斷，不是探測 model 內部（v5 的 P1–P5 probe），只能算近似。
 - Gemini Decision 可能低估 reasoning；人工標註只有 50 題。

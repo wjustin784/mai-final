@@ -15,9 +15,9 @@ MAI Final Project，Group 23
 
 ## 1. 結果
 
-> **GQA 評分更新**：exact match 與格式正規化都漏判語意相同的答案，因此改由 **Codex 審閱全部 1,200 個回答**，以答案語意及必要的具體程度判定對錯。原有三個 benchmark 不變。評分政策、結果與重現方式見 [docs/gqa.md](docs/gqa.md#scoring-and-current-results)。
+> **GQA 評分更新**：exact match 與格式正規化都漏判語意相同的答案，因此改由 **Codex 審閱全部 2,400 個回答（600 題 × 4 種方法）**，以答案語意及必要的具體程度判定對錯。原有三個 benchmark 不變。評分政策、結果與重現方式見 [docs/gqa.md](docs/gqa.md#scoring-and-current-results)。
 
-每組 300 題，四種方法答的是同一批題目。
+原三個 benchmark 每組 300 題；新增 GQA 已擴充至 600 題。各 benchmark 的四種方法答的是同一批題目。
 
 | Dataset | 方法 | 正確率 | 修好 | 弄壞 | 淨變化 | p 值 | 寫到長度上限 |
 |---|---|---|---|---|---|---|---|
@@ -83,7 +83,7 @@ Dataset 名稱：`visualpuzzles`、`doyouseeme`、`mathvision`。
 
 ## 3. 自己跑
 
-**新增 GQA（真實場景）**：下載、CPU 檢查及 100 → 300 題執行指令見 [docs/gqa.md](docs/gqa.md)。沿用同一套 Qwen 和三種 intervention，輸出格式相同。
+**新增 GQA（真實場景）**：下載、CPU 檢查及 100 → 300 → 600 題執行指令見 [docs/gqa.md](docs/gqa.md)。沿用同一套 Qwen 和三種 intervention，輸出格式相同。
 
 需要 Python 3.11 和一張 24 GB 的 GPU（實測最高用 19 GB）。Model（約 16 GB）和 dataset 會自動下載。
 
