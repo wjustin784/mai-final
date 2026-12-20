@@ -250,7 +250,7 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
 3. **方法加事實沒有比 baseline 加事實好**（7–8 題 vs 8 題）。沒有證據顯示 PAI、VCD、VTI 能幫助模型使用證據或推理。
 4. 結合 4b 和 4c：這三個方法主要是改變模型「怎麼看」，而且常常變差；它們沒有改善模型使用證據、做推理的能力，而後者才是很多題目真正的瓶頸。
 
-**限制：** 只有 39 題，每格差距都不顯著（McNemar p 都 ≥ 0.12）；Decision 的分類沒有考慮「題目已經給了事實」，所以 perception 和 evidence_utilization 的界線在這裡不可靠；事實由 Claude 撰寫、經過人工確認，但可能仍有遺漏。
+**限制：** 只有 39 題，每格差距都不顯著（McNemar p 都 ≥ 0.12）；Decision 的分類沒有考慮「題目已經給了事實」，所以 perception 和 evidence_utilization 的界線在這裡不可靠；後續重判可參考 [facts-aware rubric 建議（待實作）](next_steps_plan.md#後續判題注意已給視覺事實時的-rubric待實作2026-12-20)；事實由 Claude 撰寫、經過人工確認，但可能仍有遺漏。
 
 ## 5. 限制
 
