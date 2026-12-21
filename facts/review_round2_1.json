@@ -1,0 +1,1889 @@
+{
+ "mathvision_439": {
+  "verdict": "ok",
+  "facts": [
+   "Zita is at the far left with an arrow pointing right; a car is at the far right.",
+   "A single path leads from the left and splits around three grey lens-shaped islands placed one after another from left to right.",
+   "At each island the path divides into an upper branch and a lower branch, which rejoin into a single path before the next island.",
+   "Around the first (leftmost) island, the upper branch is labeled 1 and the lower branch is labeled 2.",
+   "Around the second (middle) island, the upper branch is labeled 3 and the lower branch is labeled 4.",
+   "Around the third (rightmost) island, the upper branch is labeled 5 and the lower branch is labeled 6.",
+   "Each number appears on its own branch; no branch carries more than one number.",
+   "After the third island the path becomes single again and continues toward the car."
+  ]
+ },
+ "mathvision_58": {
+  "facts": [
+   "Image 1 shows five ladybirds in a row, each facing left, with a black head and a red body split by a curved line into an upper wing and a lower wing.",
+   "Each ladybird has black dots on both its upper wing and its lower wing.",
+   "Ladybird 1 appears to have 5 dots on the upper wing and 2 dots on the lower wing.",
+   "Ladybird 2 appears to have 4 dots on the upper wing and 2 dots on the lower wing.",
+   "Ladybird 3 appears to have 4 dots on the upper wing and 3 dots on the lower wing.",
+   "Ladybird 4 appears to have 5 dots on the upper wing and 3 dots on the lower wing.",
+   "Ladybird 5 appears to have 6 on the upper wing and only 1 dot on the lower wing.",
+   "Image 2 shows five flowers, labelled (A) to (E), each with dark red petals around a dark centre and a green stem with dark green leaves.",
+   "Flower (A) has 7 petals and 6 leaves.",
+   "Flower (B) has 7 petals and 1 leave.",
+   "Flower (C) has 8 petals and 2 leaves.",
+   "Flower (D) has 7 petals and 3 leaves.",
+   "Flower (E) has 7 petals and 2 leaves."
+  ],
+  "verdict": "ok"
+ },
+ "mathvision_544": {
+  "verdict": "leak",
+  "facts": [
+   "There are five line drawings labeled (A) to (E), all drawn with the same thin gray line.",
+   "Each drawing is made of rounded, overlapping curves with several crossing points.",
+   "In (A) and (D), a large rounded-rectangle outline surrounds most of the right side of the figure.",
+   "In (B), (C) and (E), the bottom of the figure has narrow U-shaped hairpin turns instead of a closed rectangular bottom.",
+   "In (B), (C) and (E), a tall arch at the top spans from the middle of the figure to the far right side.",
+   "The figures differ in where the curves cross and how the lower ends connect, which decides whether the lines form one closed curve or several."
+  ]
+ },
+ "mathvision_549": {
+  "verdict": "leak",
+  "facts": [
+   "In the original clown, the tall spotted hat with 3 dots is on the left and the flower on a stalk is on the right.",
+   "In the original, the left eye is a small circle with a cross and the right eye is a larger oval with a cross and an arc above it.",
+   "In the original bow tie, the left wing has 5 small circles and the right wing has 3 larger circles.",
+   "Option A: the flower is on the left and the spotted hat is on the right; the left eye is the larger oval and the right eye is the small circle.",
+   "Option A bow tie: the left wing has larger circles and the right wing has 5 small circles.",
+   "Option B: the flower is on the left and the hat is on the right; the left eye is drawn closed (a curved line, winking) and the right eye is an oval.",
+   "Option B bow tie: the left wing has small circles and the right wing has larger circles.",
+   "Option C: the hat is on the left and the flower is on the right; the left eye is the larger oval and the right eye is the small circle.",
+   "Option C bow tie: the left wing has larger circles and the right wing has small circles.",
+   "Option D: the flower is on the left and the hat is on the right; the left eye is a larger oval and the right eye is a small circle.",
+   "Option D bow tie: both wings have mostly larger circles; neither wing shows a group of 5 small circles.",
+   "Option E: the hat is on the left, and the stalk on the right has no flower at its end."
+  ]
+ },
+ "mathvision_130": {
+  "verdict": "ok",
+  "facts": [
+   "Image1 shows two pieces made of square cells; each cell has a green circle, an orange square with a diamond, or a white square with a plus.",
+   "Left piece, row 1 (top): one cell, circle, in the left column.",
+   "Left piece, row 2: plus, plus, diamond across three columns.",
+   "Left piece, row 3: diamond, plus, circle across three columns.",
+   "Left piece, row 4: one cell, plus, in the left column.",
+   "Right piece is a U shape 3 rows tall and 4 columns wide. Its left column from top to bottom is circle, diamond, diamond.",
+   "Right piece: its right column from top to bottom is plus, diamond, circle.",
+   "Right piece: its bottom row from left to right is diamond, circle, plus, circle.",
+   "Each option is a 4x4 grid. Rows are read left to right; D means diamond, C means circle, P means plus.",
+   "Option A rows: D D C P / C C P D / P D P P / C D P C.",
+   "Option B rows: P D P C / D P P P / C C D C / D P C D.",
+   "Option C rows: C P P D / C D P P / D C P D / D C P C.",
+   "Option D rows: P D P C / C P D D / D C P P / D C P C.",
+   "Option E rows: C D P D / C P C P / D P D D / D C P P."
+  ]
+ },
+ "mathvision_78": {
+  "facts": [
+   "In each option the black line starts at the dog and ends at the bone.",
+   "Option A: from the dog, the line goes right, then down, then right, then down, then right, then up to the bone.",
+   "Option B: from the dog, the line goes right, then down, then right, then up, then right, then up to the bone.",
+   "Option C: the dog is at the lower middle. From the dog, the line goes right, then up, then left, then up, then left, then down to the bone on the left.",
+   "Option D: the dog is at the bottom left. From the dog, the line goes right, then up, then right, then up, then left, then up, then left to the bone at the top left.",
+   "Option E: the dog is at the top left. From the dog, the line goes right, then down, then right, then down, then right, then down to the bone at the bottom right."
+  ],
+  "verdict": "ok"
+ },
+ "mathvision_219": {
+  "verdict": "ok",
+  "facts": [
+   "The figure shows a 2×2×2 cube made of eight 1×1×1 unit cubes.",
+   "Four of the unit cubes are drawn as solid shaded (grey) cubes and four are drawn as outline-only (transparent) cubes.",
+   "In the front layer, the top-right cube and the bottom-left cube are solid shaded.",
+   "In the front layer, the top-left cube and the bottom-right cube are transparent outlines.",
+   "In the back layer, the top-left cube is solid shaded and is seen through the transparent front top-left position.",
+   "In the back layer, the bottom-right cube is solid shaded and is seen through the transparent front bottom-right position.",
+   "In the back layer, the top-right cube is a transparent outline.",
+   "The back bottom-left position is hidden behind the solid front bottom-left cube and is not drawn as a solid cube.",
+   "In the top layer, the two solid cubes are at the front-right and the back-left positions.",
+   "In the bottom layer, the two solid cubes are at the front-left and the back-right positions."
+  ]
+ },
+ "mathvision_1787": {
+  "verdict": "ok",
+  "facts": [
+   "Each option A–E shows an empty 4×4 grid with one number to the right of each row and one number below each column.",
+   "Option A: the row numbers from top to bottom are 4, 2, 1, 1.",
+   "Option A: the column numbers from left to right are 0, 3, 3, 2.",
+   "Option B: the row numbers from top to bottom are 1, 2, 1, 3.",
+   "Option B: the column numbers from left to right are 2, 2, 3, 1.",
+   "Option C: the row numbers from top to bottom are 3, 3, 0, 0.",
+   "Option C: the column numbers from left to right are 1, 3, 1, 1.",
+   "Option D: the row numbers from top to bottom are 2, 1, 2, 2.",
+   "Option D: the column numbers from left to right are 2, 1, 2, 2.",
+   "Option E: the row numbers from top to bottom are 0, 3, 3, 1.",
+   "Option E: the column numbers from left to right are 0, 3, 1, 3."
+  ]
+ },
+ "mathvision_522": {
+  "verdict": "ok",
+  "facts": [
+   "There are 8 cards in a single row, each card showing one capital letter.",
+   "Card 1 (leftmost) shows O.",
+   "Card 2 shows A.",
+   "Card 3 shows R.",
+   "Card 4 shows G.",
+   "Card 5 shows O.",
+   "Card 6 shows N.",
+   "Card 7 shows K.",
+   "Card 8 (rightmost) shows A.",
+   "Read left to right, the cards spell OARGONKA."
+  ]
+ },
+ "mathvision_61": {
+  "verdict": "wrong",
+  "facts": [
+   "The figure shows a single continuous string with two free ends; it is not a closed loop.",
+   "One free end of the string is inside the large circular spiral on the left, near its centre.",
+   "The other free end is in the small hook at the upper right of the string.",
+   "A straight dashed line runs from the scissors at the lower left to the upper right, across the whole string.",
+   "The dashed line passes through the large spiral and also through the S-shaped and looped part of the string on the right.",
+   "The dashed line crosses the string at 8 separate points.",
+   "The scissors cut along the dashed line."
+  ]
+ },
+ "mathvision_2757": {
+  "verdict": "ok",
+  "facts": [
+   "Each panel plots distance (vertical) against time (horizontal) on a dashed grid about 10 units wide and 5 units tall, with two solid lines starting at the origin.",
+   "Panel A: one line rises steeply to (1.5, 2.5), stays horizontal to (7.5, 2.5), then rises steeply to the top at time 9; the other line is a straight line from the origin to the top at time 10.",
+   "Panel A: the two lines cross near the top, at about (8.5, 4.3).",
+   "Panel B: one line rises to (2.5, 2.5), stays horizontal to (7.5, 2.5), then rises to the top at time 10; the other line is a straight line from the origin to the top at time 9.",
+   "Panel C: one line rises to (2.5, 3), slopes downward to (7, 2), then rises to the top at time 10; the other line is a straight line from the origin to the top at time 9.",
+   "Panel D: one line rises to (2.5, 2.5), stays horizontal to (6.5, 2.5), then rises to the top at time 9; the other line rises with a shallow slope to (7.5, 2), then more steeply to the top at time 10.",
+   "Panel E: one line rises to (2.5, 2), rises with a shallower but nonzero slope to (7.5, 3), then rises to the top at time 10; the other line is a straight line from the origin to the top at time 9.",
+   "In every panel, both lines end at the same top distance level of 5 units."
+  ]
+ },
+ "mathvision_951": {
+  "facts": [
+   "Image 1 shows a triangular pyramid of 10 balls in layers of 1, 3 and 6 balls.",
+   "Image 2 shows three side views, each a triangle of 6 circles: 1 on top, 2 in the middle row, 3 in the bottom row.",
+   "View 1: top A; middle row B, C (left to right); bottom row D, ?, E (left to right).",
+   "View 2: top A; middle row E, B; bottom row D, B, D.",
+   "View 3: top A; middle row C, E; bottom row E, C, D."
+  ],
+  "verdict": "ok"
+ },
+ "mathvision_60": {
+  "verdict": "leak",
+  "facts": [
+   "Image 1 is a plain, undecorated butterfly outline with two upper wings and two lower wings.",
+   "Image 2 shows 6 stickers in a row: 2 small light-gray circles, 2 black narrow vertical ovals, and 2 larger dark-gray circles.",
+   "The dark-gray circles are noticeably larger than the light-gray circles.",
+   "Option A: each upper wing has one large plain magenta circle; each lower wing has a smaller cyan circle with a black narrow vertical oval on it.",
+   "Option B: each upper wing has a plain magenta circle; each lower wing has a cyan circle with a small round black dot in the center. The magenta and cyan circles look about the same size.",
+   "Option C: each upper wing has a large cyan circle with a round black dot; each lower wing has a smaller magenta circle with a black narrow vertical oval.",
+   "Option D: each upper wing has a large magenta circle with a smaller cyan circle inside it; each lower wing has a cyan circle with a black narrow vertical oval.",
+   "Option E: each upper wing has a large magenta circle with a small round black dot; each lower wing has only a small plain cyan dot.",
+   "The butterflies in image 3 use magenta and cyan instead of the gray tones in image 2."
+  ]
+ },
+ "mathvision_1969": {
+  "verdict": "ok",
+  "facts": [
+   "Each diagram has a vertical axis at the left with four horizontal bars, top to bottom, and four dashed vertical grid lines at equal spacing, marking 1, 2, 3 and 4 units from the axis.",
+   "Last week's diagram (image1): bar 1 reaches the 4th grid line, bar 2 the 2nd, bar 3 the 2nd, and bar 4 the 1st.",
+   "Option A: bar 1 reaches the 2nd grid line, bar 2 the 1st, bar 3 the 1st, and bar 4 about halfway to the 1st (0.5 unit).",
+   "Option B: bar 1 reaches the 4th grid line, bar 2 the 2nd, bar 3 the 1st, and bar 4 the 1st.",
+   "Option C: bar 1 reaches the 3rd grid line, bar 2 the 1st, bar 3 the 1st, and bar 4 about halfway to the 1st (0.5 unit).",
+   "Option D: bar 1 reaches the 2nd grid line, and bars 2, 3 and 4 each reach the 1st.",
+   "Option E: bar 1 reaches the 2nd grid line, bar 2 the 2nd, bar 3 the 1st, and bar 4 the 1st."
+  ]
+ },
+ "mathvision_23": {
+  "verdict": "ok",
+  "facts": [
+   "The heart is drawn on a grid of equal squares plus right-angled triangles along its edges.",
+   "The top full row has 4 complete squares.",
+   "The second row has 4 complete squares.",
+   "The third row has 2 complete squares in the middle, with one triangle on its left end and one on its right end.",
+   "Above the top row there are two peaks; each peak is split by a vertical line into 2 triangles, giving 4 triangles at the top.",
+   "Below the third row's two middle squares there are 2 triangles meeting at the bottom point of the heart.",
+   "Each triangle is a right isosceles triangle whose two legs equal the side of a square."
+  ]
+ },
+ "mathvision_1389": {
+  "verdict": "ok",
+  "facts": [
+   "The diagram shows the same die in three positions, each showing three faces: top, front-left and front-right.",
+   "Die 1: the top face shows \"no\" rotated.",
+   "Die 1: the left face shows \"YES\" written horizontally and upright.",
+   "Die 1: the right face shows \"YES\" written vertically, reading from bottom to top.",
+   "Die 2: the top face shows \"YES\" upside down.",
+   "Die 2: the left face shows \"YES\" written vertically, reading from bottom to top.",
+   "Die 2: the right face shows \"maybe\" written diagonally.",
+   "Die 3: the top face shows \"no\" rotated.",
+   "Die 3: the left face shows \"YES\" rotated.",
+   "Die 3: the right face shows \"no\" upright."
+  ]
+ },
+ "mathvision_1547": {
+  "verdict": "wrong",
+  "facts": [
+   "The figure shows five objects labelled P, Q, R, S and T from left to right; the question states each object is made of 7 cubes.",
+   "T has a front bottom row of three cubes side by side.",
+   "T has a column of three stacked cubes at its right end, with shaded right side faces showing on all three levels.",
+   "T has one cube at the second level, standing in front of the right column, above the bottom row.",
+   "A slanted edge runs up and back from the top of T's bottom-left cube, showing that there are more cubes behind the visible front.",
+   "P shows a vertical column of three cubes, with one cube attached to the left of the top cube.",
+   "P also has a cube to the right at the middle level, which is set back in depth from the column.",
+   "Q shows a bottom row of three cubes running to the right, with cubes stacked upward at its left end and a cube at the top that sticks out.",
+   "R shows a tilted arrangement: a row of cubes along the bottom left, with a column of cubes rising at the right end.",
+   "R has extra cubes visible below and behind its bottom row.",
+   "S shows a top row of three cubes running to the right.",
+   "S has cubes going down from the right end of its top row, ending in a bottom cube that is offset toward the front."
+  ]
+ },
+ "mathvision_44": {
+  "verdict": "leak",
+  "facts": [
+   "Image 1 shows 10 identical vertical metal strips, each with the same number of holes in a single row.",
+   "In image 2, each long strip (A–E) is made of two strips that overlap and are joined by two bolts.",
+   "In strip A, the two bolts sit in adjacent holes, with no free hole between them.",
+   "In strip D, there are about 2 holes between the two bolts.",
+   "In strip C, there are about 3 holes between the two bolts.",
+   "In strip E, there are about 4 holes between the two bolts.",
+   "In strip B, the two bolts are far apart, with about 5 holes between them.",
+   "Strip B is drawn horizontally; A and D slant down to the right; C and E slant up to the right."
+  ]
+ },
+ "mathvision_50": {
+  "verdict": "leak",
+  "facts": [
+   "The missing piece (the white triangle with '?') is in the bottom row, second from the left, and points downward.",
+   "The options in image2 are all drawn as upward-pointing triangles, so a piece would have to be rotated to fit the downward gap.",
+   "Each piece has partial stars along its edges, and these stars continue across the edge into the neighbouring triangle.",
+   "Across the gap's top edge, the upper-left triangle shows a star with several nested outlines, about three lines.",
+   "Across the gap's left edge, the bottom-left triangle shows a plain star with a single outline.",
+   "Across the gap's right edge, the bottom-middle triangle shows a star with nested outlines, apparently two lines.",
+   "Option A: the left edge has a star with about three nested outlines, the right edge has a star with two outlines, and the bottom edge has a single-outline star.",
+   "Option B: the left edge has a single-outline star, the right edge has a two-outline star, and the bottom edge has a multi-outline star.",
+   "Option D: the left edge has a single-outline star, the right edge has a multi-outline star, and the bottom edge has a single-outline star.",
+   "Option E: the left edge has a multi-outline star, the right edge has a single-outline star, and the bottom edge has a multi-outline star."
+  ]
+ },
+ "mathvision_2773": {
+  "facts": [
+   "In the original figure, three lines cross at one point: a vertical line, a horizontal line labeled p, and a diagonal line labeled q running from lower-left to upper-right at about 45°.",
+   "In the original, the letter M is upright and reads normally.",
+   "In the original, M sits above line p and to the right of the vertical line, between the vertical line and the upper-right part of q.",
+   "In original coordinates centred on the crossing point (x right, y up), M is at roughly (+34, +82).",
+   "Each option shows the same three lines: vertical, horizontal, and a diagonal from lower-left to upper-right.",
+   "Option A: M is below the horizontal line and right of the vertical line, close to the horizontal line, at roughly (+85, −33). It is turned 90 degrees counterclockwise.",
+   "Option B: M is above the horizontal line and just left of the vertical line, at roughly (−29, +97). It is turned 90 degrees clockwise.",
+   "Option C: M is above the horizontal line and far left of the vertical line, near the horizontal line, at roughly (−83, +28). It is turned 90 degrees counterclockwise.",
+   "Option D: M is below the horizontal line and just left of the vertical line, near the vertical line, at roughly (−35, −83). It appears upside down.",
+   "Option E: M is below the horizontal line and right of the vertical line, near the horizontal line, at roughly (+81, −35). It is turned 90 degrees clockwise."
+  ],
+  "verdict": "ok"
+ },
+ "mathvision_217": {
+  "facts": [
+   "The diagram is a 5 by 5 grid of square fields.",
+   "Row 1 (top), column 1 () contains the letter A.",
+   "Row 1, column 2 contains the letter B.",
+   "Row 2, column 1 contains the letter C.",
+   "Row 2, column 2 contains the letter D.",
+   "Row 3, column 3 contains the letter B.",
+   "Row 5 (bottom), column 1 contains the letter B.",
+   "The grey field is in row 4, column 5 (rightmost column, second row from the bottom).",
+   "All other fields are empty and white.",
+   "No lettered field touches the grey field, either along a side or at a corner."
+  ],
+  "verdict": "ok"
+ },
+ "mathvision_193": {
+  "verdict": "ok",
+  "facts": [
+   "ABCD is a rectangle with A bottom-left, B bottom-right, C top-right, D top-left.",
+   "Point M lies on the bottom side AB, between A and B.",
+   "Point N lies on the right side BC, between B and C.",
+   "Four segments are drawn inside the rectangle: DM, DN, AN, and MC.",
+   "The region labeled 3 is a triangle with vertices A, M, and the intersection point of AN and DM.",
+   "The region labeled 2 is a triangle with vertices C, N, and the intersection point of DN and MC.",
+   "The region labeled 20 is a quadrilateral with vertices M, B, N, and the intersection point of AN and MC.",
+   "The region marked '?' is a quadrilateral with vertices D, the intersection of DM and AN, the intersection of AN and MC, and the intersection of MC and DN.",
+   "Other unlabeled regions are the triangle on the left with vertices A, D, and the intersection of AN and DM, and the triangle at the top with vertices D, C, and the intersection of DN and MC."
+  ]
+ },
+ "mathvision_534": {
+  "verdict": "wrong",
+  "facts": [
+   "The figure is a single closed, winding black outline drawn on a white background; the area outside the outline is the surrounding water.",
+   "A palm tree stands inside the right part of the outline, in a lobe that rises to a peak near the top right.",
+   "There are 10 frogs in the picture in total.",
+   "One frog is in the small lobe at the top left corner.",
+   "One frog is near the top middle, inside a curving finger of the outline.",
+   "One frog is just left of center near the top, below and left of the top-middle frog.",
+   "One frog is on the left side, in a narrow strip next to the left edge.",
+   "One frog is near the center, at the tip of a finger that curls inward.",
+   "One frog is on the right, below the palm tree.",
+   "Two frogs are at the bottom right, side by side inside a rounded pocket of the outline.",
+   "Two frogs are in the bottom middle, one slightly above and left of the other."
+  ]
+ },
+ "mathvision_414": {
+  "verdict": "ok",
+  "facts": [
+   "The grid has a header row and a header column; the top-left corner cell contains a × symbol.",
+   "The top header row has four cells after the corner: the first three are blank and the fourth contains 7.",
+   "The left header column has four cells below the corner: the first three are blank and the fourth contains 6.",
+   "Body row 1, left to right: J, K, L, 56.",
+   "Body row 2, left to right: M, 36, 8, N.",
+   "Body row 3, left to right: P, 27, 6, R.",
+   "Body row 4 (the row headed by 6), left to right: 18, S, T, 42.",
+   "Header cells are shaded gray and body cells are white."
+  ]
+ },
+ "mathvision_34": {
+  "verdict": "ok",
+  "facts": [
+   "Image1 piece: grey shape with a flat bottom edge and vertical left and right sides of full height.",
+   "Image1 top edge, left to right: starts at the high top-left corner, slopes down to a deep valley, rises to a peak, dips slightly into a small notch, rises to a second peak, slopes down to a deep valley, then rises to the high top-right corner.",
+   "In image1 the two middle peaks are lower than the corners, and the notch between them is shallow.",
+   "Option A: flat bottom, short vertical sides; top has two tall peaks with one deep V-shaped valley between them.",
+   "Option B: flat bottom, short vertical sides; top has four peaks: two peaks with a shallow notch between them, a deep valley, then two more peaks with a shallow notch between them.",
+   "Option C: flat bottom, short vertical sides; top has four peaks of equal height separated by three shallow notches, with long slopes down to the sides.",
+   "Option D: flat bottom, short vertical sides; top has a small bump on the left, a valley, one tall central peak, a valley, and a small bump on the right.",
+   "Option E: flat bottom, short vertical sides; top rises from the left to a tall peak, slopes down to a valley, rises to a small low peak in the middle, dips to a valley, rises to a second tall peak, and slopes down to the right side."
+  ]
+ },
+ "mathvision_325": {
+  "verdict": "leak",
+  "facts": [
+   "Image1 has three triangle outlines: a gray upright triangle on the left, a white upright triangle in the middle and higher up, and a black inverted triangle on the right.",
+   "In image1 the gray and white triangles overlap and their outlines cross each other.",
+   "In image1 the white and black triangles overlap and their outlines cross each other.",
+   "In image1 the gray triangle and the black triangle do not touch or cross at all.",
+   "In image1 the gray triangle's outline passes over the white triangle's outline at one crossing and under it at the other.",
+   "In image1 the white triangle's outline passes over the black triangle's outline at one crossing and under it at the other.",
+   "Each option has an upright triangle in the centre and two triangles on the left and right, each lying on its side with a vertex pointing toward the centre.",
+   "In A, D and E the side triangles are gray on the left and black on the right, and the centre triangle is white.",
+   "In B the left triangle is white, the centre triangle is gray and the right triangle is black.",
+   "In C the left triangle is gray, the centre triangle is black and the right triangle is white.",
+   "In every option the left and right triangles cross each other in the middle of the picture, where their pointed vertices interleave."
+  ]
+ },
+ "mathvision_390": {
+  "verdict": "ok",
+  "facts": [
+   "The number 1 is at the centre of the spiral.",
+   "An arrow points up from 1 to 2, which sits directly above 1.",
+   "An arrow points right from 2 to 3.",
+   "Downward arrows go from 3 to 4 and from 4 to 5, in the column below 3.",
+   "Leftward arrows go from 5 to 6 and from 6 to 7, along the row below 1.",
+   "Upward arrows go from 7 to 8, from 8 to 9, and from 9 to 10, in the column to the left of 1.",
+   "10 is in the top row, directly above 9.",
+   "Rightward arrows go along the top row from 10 to 11, 11 to 12, and 12 to 13.",
+   "Downward arrows go from 13 through 14, 15 and 16 to 17, in the rightmost column.",
+   "Leftward arrows go along the bottom row from 17 through 18, 19 and 20 to 21.",
+   "Upward arrows go from 21 through 22 and 23 to 24, in the leftmost column.",
+   "Above 24 there is an upward arrow followed by vertical dots, with no number shown."
+  ]
+ },
+ "mathvision_126": {
+  "verdict": "wrong",
+  "facts": [
+   "The orange ribbon is drawn as one continuous strand with two free ends, one at the top left and one at the bottom right.",
+   "The ribbon is folded back and forth into many roughly horizontal strands stacked from top to bottom.",
+   "A blue dashed vertical line runs from the scissors at the top straight down through the whole ribbon drawing.",
+   "The dashed line marks the cut.",
+   "The dashed line crosses the orange ribbon 11 times from top to bottom.",
+   "Both free ends of the ribbon lie away from the dashed line: the top end starts to the left of it and the bottom end finishes to the right of it."
+  ]
+ },
+ "mathvision_272": {
+  "verdict": "ok",
+  "facts": [
+   "There are four shapes in a row, each built from circles and a horizontal line.",
+   "Shape 1 is one circle with a horizontal line through its centre; the line runs across the inside of the circle and extends past the circle on both the left and right.",
+   "Shape 2 is one circle with a short horizontal segment touching it on the left side and another on the right side; there is no line inside the circle.",
+   "Shape 3 is two concentric circles with a single horizontal line through the centre that crosses both circles on each side and extends beyond the outer circle on the left and right.",
+   "Shape 4 is three concentric circles with a single horizontal line through the centre that crosses all three circles on each side and extends beyond the outer circle on the left and right.",
+   "In every shape, the horizontal line meets each circle at exactly two points: one on the left and one on the right.",
+   "In every shape, the horizontal line has two free ends, one at the far left and one at the far right.",
+   "The circles in each shape do not touch one another; they meet only through the horizontal line."
+  ]
+ },
+ "mathvision_176": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a single large triangle outline with black dots placed only on its three sides.",
+   "There are no dots inside the triangle.",
+   "There are 18 dots in total.",
+   "There is one dot at each of the three corners of the triangle.",
+   "The bottom side has 7 dots in a straight line, including the two bottom corners.",
+   "The left side has 7 dots in a straight line, including the top corner and the bottom-left corner.",
+   "The right side has 7 dots in a straight line, including the top corner and the bottom-right corner.",
+   "Apart from the corners, each side has 5 dots between its two ends.",
+   "Each corner dot lies on two sides."
+  ]
+ },
+ "mathvision_1394": {
+  "verdict": "ok",
+  "facts": [
+   "The figure shows two triangles, each labelled B at the top vertex, A at the bottom left and C at the bottom right.",
+   "In the left triangle, point X lies on side AB, close to A.",
+   "In the left triangle, a horizontal segment runs from X across to side BC, parallel to base AC.",
+   "In the left triangle, the grey region is the trapezoid between that segment through X and base AC.",
+   "In the left triangle, the part above the segment through X, containing vertex B, is white.",
+   "In the right triangle, point Y lies on side AB, closer to B than to A.",
+   "In the right triangle, a horizontal segment runs from Y across to side BC, parallel to base AC.",
+   "In the right triangle, the grey region is the small triangle above the segment through Y, with vertex B at its top.",
+   "In the right triangle, the trapezoid between the segment through Y and base AC is white."
+  ]
+ },
+ "mathvision_1915": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a 3×3 grid of square cells.",
+   "The top-left cell contains the number 20.",
+   "The top-middle cell contains the number 1.",
+   "The top-right cell is empty.",
+   "The question mark is in the middle-right cell (second row, third column).",
+   "All other cells (middle-left, center, and the entire bottom row) are empty.",
+   "No number 25 or any other number appears anywhere else in the grid."
+  ]
+ },
+ "mathvision_307": {
+  "verdict": "ok",
+  "facts": [
+   "There are five rooms labeled 1, 2 and 3 in the top row, and 4 and 5 in the bottom row, with the shaded Terrasse along the bottom.",
+   "The only door from the terrace is in the wall between the terrace and room 4.",
+   "There is no door between the terrace and room 5.",
+   "Room 1 and room 4 are connected by a door in the wall below room 1.",
+   "Room 1 and room 2 are connected by a door near the top of the vertical wall between them.",
+   "Room 2 and room 3 are connected by a door near the top of the vertical wall between them.",
+   "Room 2 and room 5 are connected by a door in the horizontal wall below room 2.",
+   "Room 3 and room 5 are connected by a door in the horizontal wall below room 3.",
+   "The vertical wall between room 4 and room 5 has no door.",
+   "There are 6 doors in total."
+  ]
+ },
+ "visualpuzzles_1156": {
+  "verdict": "ok",
+  "facts": [
+   "The grid in image1 is 6 by 6 with an L-shaped gap of four empty cells.",
+   "Row 1 reads 3, 2, 5, 4, 2, 1 from left to right.",
+   "Row 2 reads 1, 4, 3, 1, 3, 4.",
+   "Row 3 reads 2, 5, (empty), 5, 2, 1, so only column 3 is empty.",
+   "Row 4 reads 4, 1, (empty), (empty), (empty), 3, so columns 3 to 5 are empty.",
+   "Row 5 reads 3, 2, 4, 2, 5, 2.",
+   "Row 6 reads 4, 1, 3, 1, 3, 4.",
+   "The gap is one cell (row 3, column 3) sitting directly above the left end of three cells in a row (row 4, columns 3 to 5).",
+   "Each piece in image2 has the same L shape: one top cell above the left end of a bottom row of three cells.",
+   "Piece A: top cell 4; bottom row 1, 2, 3.",
+   "Piece B: top cell 1; bottom row 3, 4, 2.",
+   "Piece C: top cell 2; bottom row 4, 1, 3.",
+   "Piece D: top cell 2; bottom row 3, 1, 4."
+  ]
+ },
+ "visualpuzzles_801": {
+  "facts": [
+   "Figure ① is a triangle with a horizontal line across it, splitting it into a small upper triangle and a lower trapezoid. These two parts share a whole line segment.",
+   "Figure ② is a rounded rectangle with a downward-pointing V-shaped triangle on its top edge. The triangle's top side lies along the rectangle's top edge, so they share a line segment.",
+   "Figure ③ is a circle sitting on top of a semicircle (dome shape). The circle and the semicircle touch at only a single point.",
+   "Figure ④ is a wide rounded (capsule-like) shape with a small arch on top. The arch's base sits along the top edge of the capsule shape, so they share a line segment.",
+   "Figure ⑤ is a rounded rectangle with a small triangle below it. The triangle's apex touches the rectangle's bottom edge at only a single point.",
+   "Figure ⑥ has an upper triangle and a lower polygon with a diagonal side. The two parts meet at only a single vertex point.",
+   "Each figure consists of two closed parts."
+  ],
+  "verdict": "leak"
+ },
+ "visualpuzzles_34": {
+  "verdict": "ok",
+  "facts": [
+   "Each figure in the top row and in the options is three nested squares: an outer ring, a middle ring, and an inner small square.",
+   "Panel 1: the outer ring has diagonal hatching, the middle ring is solid black, and the inner square is white.",
+   "Panel 2: the outer ring has vertical stripes, the middle ring has diagonal hatching, and the inner square is solid black.",
+   "Panel 3: the outer ring is dotted, the middle ring has vertical stripes, and the inner square has diagonal hatching.",
+   "Panel 4: the outer ring is white (blank), the middle ring is dotted, and the inner square has vertical stripes.",
+   "Panel 5 is a question mark.",
+   "Option A: the outer ring has diagonal hatching, the middle ring is white, and the inner square is dotted.",
+   "Option B: the outer ring has diagonal hatching, the middle ring is white, and the inner square is solid black.",
+   "Option C: the outer ring has diagonal hatching, the middle ring is solid black, and the inner square is white.",
+   "Option D: the outer ring is solid black, the middle ring is white, and the inner square is dotted."
+  ]
+ },
+ "visualpuzzles_461": {
+  "verdict": "ok",
+  "facts": [
+   "Each panel contains three stacked horizontal lines; each line is either one long solid line or a broken line made of two short dashes.",
+   "First group, panel 1: top solid, middle broken, bottom broken.",
+   "First group, panel 2: top solid, middle solid, bottom broken.",
+   "First group, panel 3: top broken, middle solid, bottom broken.",
+   "Second group, panel 1: top broken, middle solid, bottom solid.",
+   "Second group, panel 2: top broken, middle broken, bottom broken.",
+   "Second group, panel 3 is a question mark.",
+   "Option A: top broken, middle broken, bottom solid.",
+   "Option B: top solid, middle broken, bottom solid.",
+   "Option C: top broken, middle solid, bottom solid.",
+   "Option D: top solid, middle broken, bottom broken."
+  ]
+ },
+ "visualpuzzles_942": {
+  "verdict": "ok",
+  "facts": [
+   "The grid is 3×3; the question mark is in the bottom-left cell.",
+   "Top row, left cell: black dots arranged in a diagonal staircase, about 6 dots.",
+   "Top row, middle cell: 1 white dot.",
+   "Top row, right cell: black dots arranged in a staircase, 8 dots.",
+   "Middle row, left cell: 7 white dots in a straight diagonal line from top-left to bottom-right.",
+   "Middle row, middle cell: 5 white dots in a plus/cross shape.",
+   "Middle row, right cell: 3 white dots in a triangle.",
+   "Bottom row, middle cell: 9 white dots in two rows, 4 on top and 5 on the bottom.",
+   "Bottom row, right cell: 4 black dots in a diamond.",
+   "Option A: 3 black dots in a triangle.",
+   "Option B: 2 black dots side by side.",
+   "Option C: 4 white dots in a diamond.",
+   "Option D: 5 white dots in a zigzag/W-like arrangement."
+  ]
+ },
+ "visualpuzzles_254": {
+  "verdict": "leak",
+  "facts": [
+   "In image1, the top-right corner of the map is missing; the remaining map's edge runs diagonally from the top edge (near the top-centre) down to the right edge.",
+   "In image1, a red dashed line starts near the boats at the bottom centre and runs up and to the right past the A-shaped mountains, toward the torn top-right edge.",
+   "Image1 already shows stick-figure people, A-shaped mountains, a skull, ships and boats, a small island on the right, and a fish-skeleton drawing.",
+   "Option B has a straight diagonal edge on its left side running from the top-left down to the bottom-right.",
+   "Option B contains a red X, a red dashed line segment near its upper right, a small island outline, and an octopus/tentacle drawing at the bottom.",
+   "Option A contains A-shaped mountains, a red dashed line, boats and a ship, similar to drawings already visible in image1.",
+   "Option C contains a fish-skeleton drawing with a coastline, similar to the one already visible in image1.",
+   "Option D contains stick-figure people, A-shaped mountains, a red dashed line and a small island, the same drawings already visible in image1."
+  ]
+ },
+ "visualpuzzles_574": {
+  "verdict": "ok",
+  "facts": [
+   "Image1 is a 4 by 4 grid of unit squares with the bottom-right corner square missing.",
+   "Image1 has three full rows of 4 squares and a bottom row of 3 squares aligned to the left.",
+   "Option A has a bottom row of 3 squares and a top row of 2 squares sitting above the middle and right squares of the bottom row, 5 squares in total.",
+   "Option B has a bottom row of 3 squares with one square above the left end and one square above the right end, nothing above the middle, 5 squares in total.",
+   "Option C has a vertical column of 4 squares with one extra square attached to the right of the bottom square, 5 squares in total.",
+   "Option D has a bottom row of 4 squares with one square above the third square from the left, 5 squares in total."
+  ]
+ },
+ "visualpuzzles_432": {
+  "verdict": "ok",
+  "facts": [
+   "There are seven pupils standing side by side in a single row.",
+   "Each pair of neighbouring pupils is holding hands, giving six hand-holds in total.",
+   "The leftmost pupil's outer (left-side) hand is not holding anyone's hand.",
+   "The rightmost pupil's outer (right-side) hand is not holding anyone's hand.",
+   "Pupil 1 (leftmost, brown hair, pink dress) shows a face, so she is facing forward toward the viewer.",
+   "Pupil 2 (gray, pigtails) shows no face, only the back of her head, so she is facing backward.",
+   "Pupil 3 (pink hair, glasses, light blue dress) shows a face, so she is facing forward.",
+   "Pupil 4 (gray, long hair) shows no face, so she is facing backward.",
+   "Pupil 5 (olive hair, purple dress) shows no face, so she is facing backward.",
+   "Pupil 6 (brown hair, pink dress) shows a face, so she is facing forward.",
+   "Pupil 7 (rightmost, gray) shows no face, so she is facing backward."
+  ]
+ },
+ "visualpuzzles_883": {
+  "verdict": "ok",
+  "facts": [
+   "There are seven children standing in a row, labeled here 1 to 7 from left to right.",
+   "Child 1 (blonde pigtails, blue dress) faces forward; the face is visible.",
+   "Child 2 (brown curly hair, green overalls) faces forward; the face is visible.",
+   "Child 3 (long blonde hair, blue skirt) faces backward; only the back of the head is visible.",
+   "Child 4 (red hair, light blue shirt) faces forward; the face is visible.",
+   "Child 5 (brown pigtails, pink dress) faces backward; only the back of the head is visible.",
+   "Child 6 (curly blonde hair, blue shirt, brown trousers) faces backward; only the back of the head is visible.",
+   "Child 7 (red hair, green dress) faces forward; the face is visible.",
+   "Each pair of neighbouring children is holding hands."
+  ]
+ },
+ "visualpuzzles_343": {
+  "verdict": "ok",
+  "facts": [
+   "Top row, cell 1: an eye (outer circle, black pupil) with a small white highlight dot at the upper right of the pupil.",
+   "Top row, cell 2: a vertical line.",
+   "Top row, cell 3: an eye with the white highlight dot at the upper left of the pupil.",
+   "Top row, cell 4: a horizontal line.",
+   "Top row, cell 5: an eye with the pupil sitting low and the white highlight dot at the lower left.",
+   "Bottom row, cell 1: a circle with a black dot, with two music-note-like stems rising from its top and flags curling at the upper ends.",
+   "Bottom row, cell 2: a horizontal line.",
+   "Bottom row, cell 3: a circle with a black dot, with two stems hanging down from the right part of its bottom and oval note heads at the bottom pointing to the left.",
+   "Bottom row, cell 4: a vertical line.",
+   "Bottom row, cell 5: a question mark.",
+   "Option A: a circle with two stems rising from its top, like bottom cell 1.",
+   "Option B: a circle with two stems hanging down from the left part of its bottom, with the oval feet pointing to the right.",
+   "Option C: a circle with stems hanging down and the oval feet pointing to the left, the same as bottom cell 3.",
+   "Option D: a circle with stems hanging down and the oval feet pointing to the right, but the stems attach to the circle at a different place than in B."
+  ]
+ },
+ "visualpuzzles_391": {
+  "verdict": "leak",
+  "facts": [
+   "The image shows 8 blue small squares with black outlines.",
+   "All the small squares are the same size.",
+   "The squares fit a grid with 5 columns and 4 rows.",
+   "Top row: squares in column 1 and column 3.",
+   "Second row: squares in columns 2, 3, 4 and 5, forming a horizontal line of 4.",
+   "Third row: one square in column 3.",
+   "Fourth row: one square in column 4.",
+   "No other squares are present; the rest of the area is white."
+  ]
+ },
+ "visualpuzzles_76": {
+  "verdict": "ok",
+  "facts": [
+   "Figure ① is a rectangle outline with top, left and right sides but no bottom edge, plus two lines from the top-middle point down to the two bottom corners, forming an inverted V.",
+   "Figure ② is an ellipse cut by one horizontal line through its centre, from the left end to the right end.",
+   "Figure ③ is a triangle sitting on top of a rectangle. Inside the rectangle, two lines run from the top-middle point down to the two bottom corners.",
+   "Figure ④ is a square with two straight lines starting from its top-left corner.",
+   "In figure ④, one line ends on the right side of the square and the other ends on the bottom side, at matching positions.",
+   "Figure ⑤ is a tall rectangle. Lines from its two top corners meet at a point, a vertical line runs down from that point to a second point, and lines from the second point go to the two bottom corners.",
+   "Figure ⑥ is a closed outline shaped like a capital letter I (an I-beam), with a wide top bar, a narrower middle stem and a wide bottom bar.",
+   "Figure ⑥ has no internal lines."
+  ]
+ },
+ "visualpuzzles_27": {
+  "verdict": "ok",
+  "facts": [
+   "Origin is a collage of several gray squirrels on grass and ground.",
+   "Analogy shows a person walking through a forest carrying a basket and a walking stick.",
+   "Origin' shows a small furry rodent-like animal with its mouth wide open, as if yawning or screaming, eyes closed.",
+   "Candidate A shows a man in a tank top and jeans standing in a doorway with his mouth wide open and a hand on his stomach.",
+   "Candidate B shows a person in an orange shirt with a backpack crouching on the forest floor, reaching toward the ground.",
+   "Candidate C shows a small deer-like animal in vegetation with its head lowered.",
+   "Candidate D shows a pale rodent with a long tail on reddish soil.",
+   "Candidate A is the only candidate with a human whose mouth is wide open."
+  ]
+ },
+ "visualpuzzles_483": {
+  "verdict": "ok",
+  "facts": [
+   "Origin: a bare foot is placed into a white round basin-like device (a paraffin/foot bath unit).",
+   "Analogy: a hand hovers over a white device of similar style that contains an orange-brown liquid, with a control knob on the front.",
+   "The Origin and Analogy devices look similar; one is used with a foot, the other with a hand.",
+   "Origin': hands are washing a foot over a ceramic bowl containing water.",
+   "Candidate A: a kneeling person in light clothing tends to someone's feet over a wooden bowl, with a tray of small items on the floor.",
+   "Candidate B: a hand with red-painted nails is dipped into a clear glass bowl of water, not washing anything with soap.",
+   "Candidate C: two hands rub together covered in white soap lather, with no bowl visible.",
+   "Candidate D: a man in an orange shirt and cap sits at a table with plates of food."
+  ]
+ },
+ "visualpuzzles_152": {
+  "verdict": "ok",
+  "facts": [
+   "The toy is a vertical stack of 5 rectangles, all horizontally centered at about the same x-position (around x=448).",
+   "Top piece (1st): light purple/blue rectangle, spanning about x=183 to x=712 (width about 529).",
+   "2nd piece: green rectangle, spanning about x=153 to x=741 (width about 588), wider than the purple piece on both sides.",
+   "3rd piece: pink rectangle, spanning about x=126 to x=771 (width about 645), wider than the green piece on both sides.",
+   "4th piece: gray rectangle, spanning about x=360 to x=536 (width about 176), much narrower than the pink piece.",
+   "5th (bottom) piece: light cyan rectangle, spanning about x=301 to x=595 (width about 294), wider than the gray piece but narrower than the pink piece.",
+   "The pink piece is the widest of all five pieces."
+  ]
+ },
+ "visualpuzzles_655": {
+  "verdict": "ok",
+  "facts": [
+   "The block is a 2×2×2 arrangement of eight dice; three faces are visible: the top, the left-front face and the right-front face.",
+   "On the top face, the back corner die shows R, the left die shows Q, the right die shows P, and the front corner die shows S.",
+   "On the left-front face, the top row shows Q (left) and S (right, at the front edge).",
+   "On the left-front face, the bottom row shows P (left) and Q (right, at the front edge).",
+   "On the right-front face, the top row shows S (left, at the front edge) and P (right).",
+   "On the right-front face, the bottom row shows Q (left, at the front edge) and S (right).",
+   "The front-corner top die shows S on all three of its visible faces, and the front-corner bottom die shows Q on both of its visible faces.",
+   "The top-left die shows Q on top and on its side, and the top-right die shows P on top and on its side.",
+   "The only die with no visible face is in the bottom layer at the back corner, directly beneath the top die showing R."
+  ]
+ },
+ "visualpuzzles_412": {
+  "verdict": "leak",
+  "facts": [
+   "The figure is made of green small squares with thick black outlines, arranged in a 3-column by 3-row layout.",
+   "The top row has 3 green squares: left, middle, and right.",
+   "The middle row has 1 green square, in the middle column.",
+   "The middle row's left and right positions are empty (white background).",
+   "The bottom row has 3 green squares: left, middle, and right.",
+   "All the green small squares are the same size."
+  ]
+ },
+ "visualpuzzles_1055": {
+  "verdict": "leak",
+  "facts": [
+   "All four animals are built from flat coloured pieces with black outlines: triangles, parallelograms and four-sided pieces with right angles.",
+   "Animal A (blue) has a square at the upper left (the head), a parallelogram above it, and several triangles in the body and base.",
+   "Animal B (yellow) has a parallelogram at the bottom left, a square-shaped piece and a tilted square-shaped piece in the middle, and several triangles.",
+   "Animal C (green) has a parallelogram at the top (head/beak area), a tilted square (diamond) near the neck, and several triangles.",
+   "Animal D (purple) has a horizontal four-sided piece with right angles at the upper left that is about twice as wide as it is tall, so it is a non-square rectangle.",
+   "Animal D also has triangles in the body, ear, tail and leg, and a parallelogram as the front leg.",
+   "In animals A, B and C, every four-sided piece with right angles has equal sides (a square)."
+  ]
+ },
+ "visualpuzzles_145": {
+  "verdict": "ok",
+  "facts": [
+   "Origin: a group of people wearing red helmets are on and around a low wheeled cart on grass; some people stand behind it pushing.",
+   "Analogy: a husky dog is harnessed to a small wheeled cart and pulls it along a path, with a man seated in the cart.",
+   "Origin': several people lean back while gripping and pulling a rope, as in a tug of war.",
+   "Candidate A: people in orange high-visibility vests sweep a street with brooms.",
+   "Candidate B: a person seated in a wheeled cart on grass is attached to a black dog, with other people standing nearby.",
+   "Candidate C: three men stand on rocks by the sea and pull together on a long rope or hose.",
+   "Candidate D: a brown-and-white dog on grass grips a red rope in its mouth and pulls on it.",
+   "In the Analogy the actor doing the pulling is a dog, while in Origin the actors are humans.",
+   "In Origin' the actors pulling the rope are humans."
+  ]
+ },
+ "visualpuzzles_784": {
+  "verdict": "wrong",
+  "facts": [
+   "Figure ① is a stepped block of black and white squares; the outline is taller on the left side and drops one level on the right side.",
+   "In figure ①, the top row has three squares on the left (black, white, black) and the bottom row has four squares (white, black, white, black).",
+   "Figure ② is a trapezoid, narrower at the top and wider at the bottom, with a black bar along the top edge and black and white triangles inside.",
+   "The black and white pieces in figure ② are arranged the same on the left and right halves.",
+   "Figure ③ is a trapezoid, narrower at the top and wider at the bottom, filled with a mix of black and white triangles and quadrilaterals.",
+   "Figure ④ is a slanted parallelogram divided into triangles: two black upward-pointing triangles with white triangles between and beside them.",
+   "Figure ⑤ is a set of concentric circles, with alternating black and white rings and a black centre dot.",
+   "Figure ⑥ is a rectangle with black squares at the top-left and top-right and a white rectangle between them at the top.",
+   "The lower part of figure ⑥ is a black trapezoid with a white triangle in each bottom corner, arranged the same on the left and right sides."
+  ]
+ },
+ "visualpuzzles_827": {
+  "verdict": "ok",
+  "facts": [
+   "There are five kids standing in a row, connected by holding hands.",
+   "Kid 1 (far left, dark curly hair, shorts) faces the viewer, with the face visible.",
+   "Kid 2 (gray, pigtails, gray dress) faces away from the viewer, with only the back of the head visible.",
+   "Kid 3 (blonde pigtails, purple dress) faces away from the viewer, with only the back of the head visible.",
+   "Kid 4 (light gray, glasses, apron dress) faces the viewer, with the face visible.",
+   "Kid 5 (far right, blonde pigtails, purple dress) faces away from the viewer, with only the back of the head visible.",
+   "Adjacent kids hold hands: 1 with 2, 2 with 3, 3 with 4, and 4 with 5.",
+   "Kid 1's hand on the viewer's left side is free, at the end of the line.",
+   "Kid 5's hand on the viewer's right side is free, at the end of the line."
+  ]
+ },
+ "visualpuzzles_800": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a young girl with blonde hair at a table, handling wooden pieces including a semicircular wooden piece and a wooden box.",
+   "Analogy shows a young boy with curly brown hair in an orange shirt, playing with colorful building blocks on a table.",
+   "Origin' shows a young woman with long blonde hair sitting on the surface of a paved road with yellow center lines, with trees along the roadside.",
+   "Option A shows a young girl in a pink hat and denim overalls crouching beside a potted plant with spilled soil, on a white background.",
+   "Option B shows a young boy in a white shirt, suspenders and dark trousers standing on a paved road, with a brown suitcase on the ground beside him.",
+   "Option C shows a young girl in a light blue skirt climbing a wooden climbing wall.",
+   "Option D shows a young blond boy in a light blue shirt crouching on a wooden floor indoors beside a long line of small colorful toy pieces."
+  ]
+ },
+ "visualpuzzles_1063": {
+  "verdict": "leak",
+  "facts": [
+   "Image1 shows a single open chain of grey sticks of equal length joined end to end, with black dots at the joints and at the two free ends.",
+   "The chain in image1 consists of 10 sticks (11 dots, including the two free ends).",
+   "Each option in image2 is a closed outline on a grid made of unit-length segments, with black dots marking the stick joints.",
+   "Option A is a T-like shape: a bottom edge 3 units long, with 1-unit segments forming the rest of the outline, 10 unit segments in total.",
+   "Option B is a rectangle 2 units wide and 3 units tall, 10 unit segments in total. Its sides have dots at the unit points without visible bends.",
+   "Option C is a stepped (S/Z-like) shape: bottom edge 2 units, top edge 2 units, other edges 1 unit each, 10 unit segments in total.",
+   "Option D is a plus/cross shape whose outline is made entirely of 1-unit segments, 12 unit segments in total."
+  ]
+ },
+ "visualpuzzles_385": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is made of a tall central vertical column plus two horizontal bands that cross it.",
+   "The central column is bounded by two vertical lines that run continuously from the very top of the figure to the very bottom.",
+   "Inside the central column there are 7 horizontal lines in total: the top edge, the top, middle and bottom lines of the upper band, the top, middle and bottom lines of the lower band. These include the column's top and bottom edges.",
+   "The upper band is wider than the column and extends left and right beyond it. It has 3 horizontal lines: a top edge, a middle line and a bottom edge.",
+   "The upper band has 5 vertical lines: its left edge, one more line left of the column, the two column lines, and its right edge.",
+   "The lower band also extends left and right beyond the column, but less than the upper band. It has 3 horizontal lines: a top edge, a middle line and a bottom edge.",
+   "The lower band has 4 vertical lines: its left edge, the two column lines, and its right edge.",
+   "Between the two bands, only the two column lines are present. No other vertical lines connect the bands.",
+   "Above the upper band, the column is a single empty box. Between the two bands, the column is also a single empty box."
+  ]
+ },
+ "visualpuzzles_466": {
+  "verdict": "ok",
+  "facts": [
+   "The diagram is a table with five columns headed 1, 2, 3, 4, 5 (the rounds).",
+   "Each column lists exactly one match below its heading.",
+   "Column 1 shows the match A–B.",
+   "Column 2 shows the match C–D.",
+   "Column 3 shows the match A–E.",
+   "Column 4 shows the match E–F.",
+   "Column 5 shows the match A–C.",
+   "Below the listed matches, the columns are empty.",
+   "No other matches appear in the table."
+  ]
+ },
+ "visualpuzzles_277": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a 6x6 grid: a blue left column, a purple bottom row, and a 5x5 block of letters in cream cells.",
+   "The blue left column, from top to bottom, reads E, L, D, M, J. The bottom-left cell is empty purple.",
+   "The purple bottom row, from left to right under the five letter columns, reads O, F, A, I, N.",
+   "The inner row beside E reads, left to right: A, G, X, F, J.",
+   "The inner row beside L reads, left to right: S, I, H, Q, R.",
+   "The inner row beside D reads, left to right: N, Y, C, T, D.",
+   "The inner row beside M reads, left to right: Z, K, W, L, P.",
+   "The inner row beside J reads, left to right: M, E, B, V, O."
+  ]
+ },
+ "visualpuzzles_336": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a rectangular grid of unit squares with 7 vertical lines and 6 horizontal lines, so it is 6 units wide and 5 units tall.",
+   "Using (column, row) with column counted from the left line (0 to 6) and row counted from the top line (0 to 5), the letters sit at grid intersections.",
+   "There is a circled O at the top-left corner, at (0,0).",
+   "There is a circled C on the top line at (2,0).",
+   "There is a circled R at (1,1).",
+   "There is a second circled O at (3,1).",
+   "There is a circled T at (1,2), directly below R.",
+   "There is a circled F at (3,3), on the same vertical line as the second O.",
+   "There is a circled M at (4,4).",
+   "The grid contains two O circles; every other letter appears once."
+  ]
+ },
+ "visualpuzzles_957": {
+  "verdict": "leak",
+  "facts": [
+   "The top pair shows the same swivel bar stool twice: a curved shell seat on a single pole, a ring footrest, and a round grey base.",
+   "In the top-left image the stool's black outer shell is mostly visible, with little of the orange inner surface showing.",
+   "In the top-right image the orange inner surface of the seat and backrest is clearly visible, so the stool is turned to a noticeably different orientation from the left image.",
+   "Option A shows an upholstered dining chair with a tall back: the left view shows the seat from the front-left, and the right view shows the chair from a rear-side angle with the dark back prominent.",
+   "Option B shows a wooden armchair with a red seat: both views show the chair from the front, with only a small change in orientation between them.",
+   "Option C shows a dark upholstered loveseat on metal legs: the left view is roughly from the front, and the right view shows it from the back-side.",
+   "Option D shows a red-and-black slatted folding chair: in the left view the seat faces toward the left side of the image.",
+   "In the right view of option D the same chair faces toward the right/front, turned to a clearly different orientation from the left view."
+  ]
+ },
+ "visualpuzzles_708": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a giraffe on grass with its body low and its hindquarters resting on the ground.",
+   "Analogy shows a person sitting on the ground with legs stretched out, holding a phone.",
+   "Origin' shows a giraffe with its front legs splayed wide and its head lowered down to water.",
+   "Candidate A shows an ostrich and a giraffe running side by side on grass.",
+   "Candidate B shows a man in a white shirt and dark trousers lying flat on brick steps, with papers scattered nearby.",
+   "Candidate C shows an elderly person bent over at the waist toward the ground in a field, holding a tool near the soil.",
+   "Candidate D shows a giraffe's head and long neck among rocks, with no person in the image."
+  ]
+ },
+ "visualpuzzles_198": {
+  "verdict": "ok",
+  "facts": [
+   "Origin is a close-up of a baby with a wide-open laughing mouth.",
+   "Analogy shows a girl in a knit hat tumbling or sliding in snow with her legs in the air, next to a blue sled, and she appears to be smiling.",
+   "Origin' is a close-up of an adult man laughing with his mouth open and eyes squinted.",
+   "Option A shows a light-haired child in profile laughing outdoors among green foliage.",
+   "Option B shows a motorcyclist on a red dirt bike leaning sharply into a turn on a snowy and gravel track.",
+   "Option C shows a horse with its mouth open and teeth showing beside a laughing woman.",
+   "Option D shows a man riding a bicycle in a wooded area, wearing a red Santa-style hat.",
+   "In Option D a second person is crouching in the background on the left."
+  ]
+ },
+ "visualpuzzles_887": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a single monkey (macaque) sitting on dry leaves on the ground.",
+   "Analogy shows several black bears on grass in a fenced enclosure with wooden structures.",
+   "Origin' shows two monkeys on a ledge; one lies on its back with its mouth wide open while the other grooms or holds it.",
+   "Candidate A shows a single monkey hanging from bamboo poles.",
+   "Candidate B shows a single large brown bear sitting with its mouth wide open, next to logs.",
+   "Candidate C shows a pale grey fox on snow.",
+   "Candidate D shows two chimpanzees on grass, one reaching toward the other."
+  ]
+ },
+ "visualpuzzles_57": {
+  "verdict": "ok",
+  "facts": [
+   "The image shows two cacti side by side: a green one on the left and a green-and-light-blue one on the right.",
+   "The left cactus has 7 red flowers visible on its front.",
+   "Of the left cactus's visible flowers, 1 is at the top left, 2 are on the upper right side, and 4 are stacked down the lower left side.",
+   "The right cactus has 4 red flowers visible on its front.",
+   "Of the right cactus's visible flowers, 1 is at the top right and 3 are on the lower right side."
+  ]
+ },
+ "visualpuzzles_126": {
+  "verdict": "ok",
+  "facts": [
+   "Each panel is a grid of identical rectangular tiles, 7 columns by 3 rows, and each path runs along the middle row.",
+   "Fin's path is 5 tile diagonals in a zigzag, with no vertical or horizontal segments, labeled 25 dm.",
+   "Pin's path has 5 diagonals, each rising left to right, joined by 4 vertical tile edges, in a sawtooth, labeled 37 dm.",
+   "Rin's path is made only of tile edges: 6 vertical edges and 5 horizontal edges, alternating, in a square wave, labeled 38 dm.",
+   "Tin's path, from left to right: a diagonal up, a vertical edge down, a horizontal edge along the bottom, a vertical edge up, a diagonal down, a vertical edge up, a horizontal edge along the top, a vertical edge down, and a diagonal up.",
+   "Tin's path has 3 diagonals, 4 vertical edges and 2 horizontal edges.",
+   "Tin's length is labeled '? dm'."
+  ]
+ },
+ "visualpuzzles_1167": {
+  "verdict": "wrong",
+  "facts": [
+   "Panel 1 is a triangle with a vertical line from the apex to the base, and several crossing lines in the lower part forming small triangles.",
+   "Panel 2 is a slightly tilted quadrilateral with two horizontal lines and one vertical line across it, plus two separate curved arcs shaped like parentheses in the middle that do not touch the outline.",
+   "Panel 3 is the question mark.",
+   "Panel 4 is a pentagon with a five-pointed star inside, and extra straight lines connecting the vertices.",
+   "Panel 5 is two overlapping squares, upper-left and lower-right, with diagonal crossing lines and a curved S-like line running through them.",
+   "Option A is a parallelogram with diagonal lines and an inner triangle made of straight lines.",
+   "Option B is an irregular polygon with cut corners and several straight lines crossing its interior.",
+   "Option C is a pentagon with a triangle inside and horizontal lines crossing the lower part.",
+   "Option D is a hexagon with a horizontal line and two crescent-shaped curved arcs inside."
+  ]
+ },
+ "visualpuzzles_169": {
+  "verdict": "ok",
+  "facts": [
+   "The grid has 5 rows and 5 columns of square cells.",
+   "A leopard (feline) is in the leftmost column, in the 3rd row from the top (the middle row).",
+   "A rooster (bird) is in the rightmost column, in the bottom row.",
+   "No other animals or obstacles appear in any grid cells.",
+   "The leopard is 4 columns to the left of the rooster.",
+   "The leopard is 2 rows above the rooster."
+  ]
+ },
+ "visualpuzzles_1182": {
+  "verdict": "ok",
+  "facts": [
+   "The structure is a box made of long rectangular bricks, and each brick lies with its long side running left to right.",
+   "The front face shows 2 columns and 5 rows of bricks, so it shows 10 brick faces.",
+   "On the front face, the left column from top to bottom is gray, gray, green, green, gray.",
+   "On the front face, the right column from top to bottom is green, green, gray, gray, gray.",
+   "The top face shows 2 columns and 5 rows of bricks, going from front to back.",
+   "On the top face, the left column from front to back is gray, green, green, gray, gray.",
+   "On the top face, the right column from front to back is green, green, green, gray, green.",
+   "The right side face shows the square ends of the right-column bricks in 5 rows by 5 depths, which is 25 ends.",
+   "On the right face, the top row from front to back is green, green, green, gray, green.",
+   "On the right face, leaving out the top row and the front column, there are 16 brick ends: 6 are green and 10 are gray.",
+   "Bricks in the left column that are below the top layer and behind the front layer are not visible from any shown face."
+  ]
+ },
+ "visualpuzzles_316": {
+  "verdict": "leak",
+  "facts": [
+   "Image1 contains 6 blue circles.",
+   "Image1 contains 5 green squares.",
+   "Image1 contains 6 red triangles, pointing in various directions (up, down, left, right).",
+   "The tower in image2 has, from top to bottom: 1 blue circle, 1 red triangle, 1 blue circle, a row of 3 red triangles (the middle one pointing down), a row of 2 green squares, a row of 3 green squares, and a row of 3 blue circles.",
+   "The tower contains 5 blue circles, 4 red triangles and 5 green squares in total.",
+   "Option A shows a red triangle, a green square and a blue circle.",
+   "Option B shows two red triangles and a green square.",
+   "Option C shows two red triangles and a blue circle.",
+   "Option D shows a blue circle, a green square and a red triangle."
+  ]
+ },
+ "visualpuzzles_1185": {
+  "verdict": "ok",
+  "facts": [
+   "The image shows five circles arranged in a plus (cross) shape.",
+   "The yellow circle is in the center of the cross.",
+   "The magenta/pink circle is directly above the yellow circle.",
+   "The green circle is directly below the yellow circle.",
+   "The blue circle is directly left of the yellow circle.",
+   "The orange circle is directly right of the yellow circle.",
+   "The horizontal row consists of three circles: blue, yellow, orange.",
+   "The vertical column consists of three circles: pink, yellow, green.",
+   "The yellow center circle belongs to both the row and the column.",
+   "The circles are empty outlines with no numbers written in them."
+  ]
+ },
+ "visualpuzzles_151": {
+  "verdict": "leak",
+  "facts": [
+   "There is one large pale yellow circle forming the head.",
+   "There are two light blue circles at the upper left and upper right, overlapping the top of the head.",
+   "Each light blue circle has a smaller white circle with a black outline drawn inside it, at its center.",
+   "There are two orange filled circles side by side in the middle of the yellow circle.",
+   "There is one purple filled circle below the orange circles, near the bottom of the yellow circle.",
+   "Every shape in the figure is a circle drawn with a black outline."
+  ]
+ },
+ "visualpuzzles_473": {
+  "verdict": "ok",
+  "facts": [
+   "The table is a 4 by 4 grid of cells.",
+   "Row 1 (top): column 1 contains R, column 2 is empty, column 3 contains R, column 4 is empty.",
+   "Row 2: columns 1, 2 and 4 are empty; column 3 contains R.",
+   "Row 3: columns 1, 2 and 3 are empty; column 4 contains G.",
+   "Row 4 (bottom): all four cells are empty.",
+   "No other cells contain letters; there are four pre-filled cells in total (three R and one G)."
+  ]
+ },
+ "visualpuzzles_606": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a pink L-shaped polygon with a blue outline and right-angle marks at its corners.",
+   "The left side of the shape is labeled 9 cm and spans the full height of the shape.",
+   "The bottom side is labeled 12 cm and spans the full width of the shape.",
+   "The top edge, starting at the top-left corner, is labeled 7 cm.",
+   "From the right end of the top edge, a vertical segment goes down and is labeled 4 cm.",
+   "From the bottom of that 4 cm segment, a horizontal segment goes right and is labeled 5 cm.",
+   "The right side of the shape runs from the end of the 5 cm segment down to the bottom-right corner, and it is labeled with a question mark.",
+   "The question asks for the length of the segment marked with the question mark."
+  ]
+ },
+ "visualpuzzles_592": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a 3x3 grid of cells with a question mark in the bottom-right cell, followed by four options labelled A to D.",
+   "Each grid contains 4x4 black or white circles.",
+   "Let \"B\" represent black circle and \"W\" represent white circle.",
+   "The top-left grid is",
+   "BWBB",
+   "WBWW",
+   "WWBB",
+   "WWBW",
+   "The top-middle grid is",
+   "BBBW",
+   "WWBW",
+   "WBWB",
+   "BBWW",
+   "The top-left grid is",
+   "WWWW",
+   "BWWB",
+   "BWWW",
+   "WWWB",
+   "The second row left grid is",
+   "BWBW",
+   "BWWB",
+   "BWBB",
+   "WBWW",
+   "The center grid is",
+   "BWBB",
+   "WBWB",
+   "BWWW",
+   "WWWB",
+   "The second row right grid is",
+   "Option A is mostly white circles, with a black circle at the top-right corner and a few black circles in the lower-left area.",
+   "Option B is mostly black circles, with white circles in the central area.",
+   "Option C is mostly white circles, with a small number of black circles in the lower-middle and lower-left area.",
+   "Option D is mostly black circles, with white circles at the top-left corner and in the centre.",
+   "The two options with mostly white circles (A and C) differ in where their black circles sit and possibly in how many black circles they have."
+  ]
+ },
+ "visualpuzzles_170": {
+  "verdict": "ok",
+  "facts": [
+   "Row 1, cell 1: a tall rectangle with a white circle (upper left) and a black circle (lower right), both inside it.",
+   "Row 1, cell 2: a trapezoid with a black circle and a white circle, both outside it on the right.",
+   "Row 1, cell 3: a right triangle with the white circle inside it and the black circle outside it.",
+   "Row 2, cell 1: a right triangle with a black circle and a white circle, both outside it at the upper left.",
+   "Row 2, cell 2: a rectangle with the white circle inside it and the black circle outside it at the upper right.",
+   "Row 2, cell 3: a slanted four-sided shape with a black circle and a white circle, both inside it.",
+   "Row 3, cell 1 is the question mark.",
+   "Row 3, cell 2: a right triangle with a black circle and a white circle, both inside it.",
+   "Row 3, cell 3: a rectangle with a white circle and a black circle, both outside it below.",
+   "Option A: a rectangle with the black circle inside it and the white circle outside it at the lower right.",
+   "Option B: a trapezoid with the white circle inside it and the black circle outside it at the lower left.",
+   "Option C: a slanted four-sided shape with the black circle inside it and the white circle outside it at the upper left.",
+   "Option D: a trapezoid with a black circle and a white circle, both outside it on the right."
+  ]
+ },
+ "visualpuzzles_230": {
+  "verdict": "leak",
+  "facts": [
+   "There are seven sticks, numbered by colour in the legend: 1 red, 2 blue-violet, 3 dark green, 4 orange, 5 purple, 6 cyan, 7 bright green.",
+   "Stick 2 (blue-violet) runs from the upper left to the bottom middle and crosses over every other stick it meets.",
+   "Stick 6 (cyan) runs from the lower middle to the right edge and passes beneath every stick it meets.",
+   "Where stick 7 (bright green) and stick 4 (orange) meet at the left edge, stick 7 lies over stick 4.",
+   "Where stick 4 (orange) crosses stick 1 (red) near the lower middle, stick 4 lies over stick 1.",
+   "Where stick 4 (orange) crosses stick 3 (dark green), stick 4 lies over stick 3.",
+   "Where stick 1 (red) crosses stick 5 (purple), stick 1 lies over stick 5.",
+   "Where stick 1 (red) crosses stick 3 (dark green), stick 1 lies over stick 3.",
+   "Where stick 5 (purple) meets stick 3 (dark green) on the right side, stick 5 lies over stick 3.",
+   "Where stick 7 (bright green) crosses stick 1 (red) near the top, stick 7 lies over stick 1."
+  ]
+ },
+ "visualpuzzles_899": {
+  "verdict": "ok",
+  "facts": [
+   "The first panel shows a tall rectangle about four times as tall as it is wide, with a horizontal dashed line across its middle.",
+   "In the first panel, a bent arrow on the left starts at the lower half and points up into the upper half, showing the bottom half folded up onto the top half.",
+   "The second panel shows a rectangle about twice as tall as it is wide, with a horizontal dashed line across its middle.",
+   "In the second panel, a bent arrow on the left starts at the lower half and points up into the upper half, showing the bottom half folded up again.",
+   "The third panel shows a square, the final folded paper.",
+   "A straight red line crosses the square as a diagonal segment.",
+   "The red line starts on the bottom edge of the square, slightly left of the bottom edge's midpoint.",
+   "The red line ends on the right edge of the square, about a quarter of the way down from the top.",
+   "The red line does not touch the top edge or the left edge of the square.",
+   "A pair of scissors is drawn to the right of the square."
+  ]
+ },
+ "visualpuzzles_729": {
+  "verdict": "leak",
+  "facts": [
+   "The pie is a large greyish-purple disc with a smaller greyish-purple polygon at its centre.",
+   "There are 12 purple pentagon-like shapes evenly spaced around the outer ring.",
+   "There are 12 small blue circles near the rim, each partly hidden behind one purple pentagon.",
+   "There are 12 orange triangles arranged around the middle, pointing inward toward the centre.",
+   "Green triangular shapes sit between the orange triangles and the brown region.",
+   "The brown region in the middle is a star-like shape with points around its edge.",
+   "All the repeated elements are oriented the same way, rotating around the centre."
+  ]
+ },
+ "visualpuzzles_514": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a single brown dog lying down on grass, not moving.",
+   "Analogy shows a single black bovine (bull/cow) with horns standing still next to a red motorcycle.",
+   "Origin' shows a corgi dog leaping through the air over a hurdle bar, mid-jump, with text 'IF YOU BELIEVE YOU WILL SUCCEED'.",
+   "Analogy' is a question mark.",
+   "Candidate A shows a golden dog running/splashing through water with a red object in its mouth.",
+   "Candidate B shows a brown-and-white cow standing on grass, with its head down near another cow's head.",
+   "Candidate C shows a crowd of people in white clothes with red scarves running among several bulls, a scene of bulls running with people.",
+   "Candidate D shows a group of cows standing in or near shallow water at a riverbank, mostly still."
+  ]
+ },
+ "visualpuzzles_962": {
+  "facts": [
+   "Each of the four pictures (A)–(D) is a square of the same size divided by straight lines into grey and white regions.",
+   "(A): A horizontal line joins the midpoints of the left and right sides. Two straight lines run from the top-left and bottom-left corners to the midpoint of the right side.",
+   "(A): In the top half, the triangle with corners top-left, top-right and right-side midpoint is grey. The triangle with corners top-left, right-side midpoint and left-side midpoint is white.",
+   "(A): In the bottom half, the triangle with corners left-side midpoint, right-side midpoint and bottom-left corner is grey. The triangle with corners bottom-left, bottom-right and right-side midpoint is white.",
+   "(B): Both diagonals of the square are drawn, making four triangles that meet at the centre. The left and right triangles are grey, and the top and bottom triangles are white.",
+   "(C): The square is divided into four equal smaller squares. The top-left and bottom-right small squares are grey, and the other two are white.",
+   "(D): A horizontal line joins the midpoints of the left and right sides, and one diagonal runs from the top-left corner to the bottom-right corner.",
+   "(D): The only grey regions are two small triangles. One has corners top-left corner, left-side midpoint and square centre. The other has corners square centre, right-side midpoint and bottom-right corner.",
+   "(D): All other regions are white: the upper region above the diagonal in the top half, and the lower region left of the diagonal in the bottom half."
+  ],
+  "verdict": "ok"
+ },
+ "visualpuzzles_753": {
+  "verdict": "leak",
+  "facts": [
+   "Flower A has 4 pink petals.",
+   "Flower A's stem has 2 green leaves, one on the left and one on the right.",
+   "Flower B has 5 pink petals.",
+   "Flower B's stem has 3 green leaves: one upper-left, one right, and one lower-left.",
+   "Flower C has 4 pink petals.",
+   "Flower C's stem has 4 green leaves, two on each side.",
+   "Flower D has 5 pink petals.",
+   "Flower D's stem has 2 green leaves, one on the left and one on the right."
+  ]
+ },
+ "visualpuzzles_1067": {
+  "verdict": "leak",
+  "facts": [
+   "The wall has 6 horizontal rows of bricks; the top row and the bottom row have no gap.",
+   "The bricks are staggered: rows alternate between starting with a full-length brick and starting with a half-length brick at the left edge.",
+   "A full-length brick is about 145–150 px wide in the image.",
+   "In row 2 from the top, the gap runs from about x=280 to x=428, roughly one full brick length.",
+   "In row 3 from the top, the gap runs from about x=215 to x=510, roughly two full brick lengths.",
+   "In row 4 from the top, the gap runs from about x=280 to x=575, roughly two full brick lengths.",
+   "In row 5 from the top, the gap runs from about x=365 to x=510, roughly one full brick length.",
+   "The edges of the hole look like steps, with the exposed tops and sides of neighbouring bricks shaded grey."
+  ]
+ },
+ "visualpuzzles_848": {
+  "verdict": "leak",
+  "facts": [
+   "Top pair, left chair: a three-quarter view with the seat facing toward the lower left and the backrest at the back on the upper right.",
+   "Top pair, right chair: a near side view with the chair facing left and the backrest seen almost edge-on at the right.",
+   "Option A, left chair: an upholstered chair seen from the front, facing the viewer.",
+   "Option A, right chair: the same kind of chair seen almost from the front, only slightly turned.",
+   "Option B, left chair: an office chair seen roughly from the side, with the mesh backrest on the left and the seat extending to the right.",
+   "Option B, right chair: the office chair seen in a three-quarter front view.",
+   "Option C, left chair: a cantilever chair seen from the front.",
+   "Option C, right chair: the cantilever chair in a three-quarter view facing toward the left.",
+   "Option D, left chair: a wooden chair in a three-quarter view with the seat facing the lower left and the backrest at the upper right.",
+   "Option D, right chair: the wooden chair in a near side view facing left, with the backrest nearly edge-on at the right."
+  ]
+ },
+ "visualpuzzles_119": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a person leaping in mid-air over a flat field, with hills in the background.",
+   "Analogy shows a lamb leaping in mid-air over a green field, with an adult sheep lying in the foreground.",
+   "Origin' shows a person sitting on a grassy slope, hugging their knees, under a blue sky.",
+   "Candidate A shows a woman sitting on a bed indoors with a laptop.",
+   "Candidate B shows lambs leaping in mid-air over a grassy hill, with other sheep standing nearby.",
+   "Candidate C shows a woman sitting on the edge of a bathtub indoors.",
+   "Candidate D shows a single lamb sitting or lying on a green grassy hillside next to water, with distant hills."
+  ]
+ },
+ "visualpuzzles_354": {
+  "verdict": "ok",
+  "facts": [
+   "The first panel shows a tall rectangle, about 1 unit wide and 4 units tall, with a horizontal dashed line across its middle.",
+   "In the first panel, a bent arrow on the left starts near the upper part of the rectangle and points to the lower part, showing the top half folded down onto the bottom half.",
+   "The second panel shows a rectangle about 1 unit wide and 2 units tall, with a horizontal dashed line across its middle.",
+   "In the second panel, a bent arrow on the left starts near the lower part of the rectangle and points to the upper part, showing the bottom half folded up onto the top half.",
+   "Both dashed fold lines are horizontal.",
+   "The third panel shows a square about 1 unit by 1 unit, with scissors to its right.",
+   "A red straight line in the square runs at a slight slant from the top edge to the bottom edge.",
+   "The red line starts on the top edge about 30% of the way from the left side and ends on the bottom edge about 60% of the way from the left side.",
+   "The red line does not touch the left or right edges of the square."
+  ]
+ },
+ "visualpuzzles_1051": {
+  "verdict": "leak",
+  "facts": [
+   "Top pair, left chair: seen roughly from the side, with the backrest on the left and the seat extending to the right, so it faces right.",
+   "Top pair, right chair: seen from the front, facing the viewer, with the backrest behind the seat.",
+   "Option A, left chair: seen from directly behind; its black back fills the view.",
+   "Option A, right chair: a three-quarter view, facing toward the front-left.",
+   "Option B, left chair: a folding chair seen at an angle, with its tall backrest leaning and its legs extending to the lower left.",
+   "Option B, right chair: seen from behind, showing the back of the backrest and the slats, with its legs extending toward the viewer.",
+   "Option C, left chair: seen roughly from the side, with the backrest on the left and the seat extending to the right, so it faces right.",
+   "Option C, right chair: seen from the front, facing the viewer, with the backrest behind the seat.",
+   "Option D, both chairs: seen from behind, showing the backs of the backrests; the left one is angled slightly to one side and the right one to the other side."
+  ]
+ },
+ "visualpuzzles_215": {
+  "verdict": "leak",
+  "facts": [
+   "All five figures are drawn on the same dot grid, and the hexagon on the far right is a regular hexagon with flat top and bottom edges.",
+   "Pieces 1 and 2 each have an outline on their right side made of a top edge, two slanted edges meeting at a point on the right, and a bottom edge, like the right part of the hexagon.",
+   "Pieces 3 and 4 each have an outline on their left side made of two slanted edges meeting at a point on the left, like the left part of the hexagon.",
+   "Piece 1's left side has a rectangular-looking notch cut in at the upper middle, with a slanted inner edge on its right end.",
+   "Piece 1's lower-left edge has a V-shaped indent pointing inward (rightward).",
+   "Piece 2's left side has a similar notch at the upper middle, but its lower-left has a pointed tab with a horizontal bottom edge sticking out to the left.",
+   "Piece 3 has a tab sticking out to the right at the upper middle, with a slanted right end.",
+   "Piece 3's lower-right edge has a V-shaped point sticking outward (rightward) below the tab.",
+   "Piece 4 has a longer tab sticking out to the right at the middle, and its lower-right edge is one straight slanted line with no V-shaped point.",
+   "Piece 4's rightward tab reaches farther right than piece 3's tab, relative to the hexagon width."
+  ]
+ },
+ "visualpuzzles_803": {
+  "facts": [
+   "The grid is a 5 by 5 square grid of unit squares, with 6 vertical and 6 horizontal lines, all drawn in full.",
+   "Using columns 0 to 5 from left and rows 0 to 5 from top, F is at the top-left corner (column 0, row 0).",
+   "D is on the top edge at column 2, row 0.",
+   "R is on the top edge at column 3, row 0.",
+   "A is at column 4, row 2.",
+   "There are two E circles: one at column 2, row 4, and one at column 2, row 5 on the bottom edge.",
+   "L is on the bottom edge at column 4, row 5.",
+   "The word FEDERAL contains the letter E twice, and the grid has exactly two E nodes."
+  ],
+  "verdict": "ok"
+ },
+ "visualpuzzles_742": {
+  "verdict": "wrong",
+  "facts": [
+   "The figure shows one continuous open string with two free ends; it is not a closed loop.",
+   "One free end is curled inside a small spiral at the centre of the large round loop on the left.",
+   "The other free end is curled inside a small hook at the upper-right, near the top of the dashed line.",
+   "A straight dashed line runs diagonally from the scissors at the lower left to the upper right.",
+   "The dashed line passes through the large round loop, its inner spiral, the neck between the loops, and the upper-right curl.",
+   "The dashed line crosses the string 8 times in total.",
+   "The lower-right S-shaped lobe of the string does not touch the dashed line."
+  ]
+ },
+ "visualpuzzles_859": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows two hands splashing water against a black background.",
+   "Analogy shows a bare foot kicking into water, creating a large splash.",
+   "Origin' shows a person in a white martial arts uniform kneeling and breaking stacked boards or blocks with a hand strike, with two people in white uniforms standing behind.",
+   "Candidate A shows a leg kicking up over a swimming pool, near the water's edge; it carries an alamy stock photo watermark.",
+   "Candidate B shows a person in a white martial arts uniform doing a high kick that breaks a board held by another person in a white uniform.",
+   "Candidate C shows two hands pulling on opposite ends of a metal chain against a white background.",
+   "Candidate D shows a foot in a shoe stepping or running through water with a large splash."
+  ]
+ },
+ "visualpuzzles_475": {
+  "verdict": "ok",
+  "facts": [
+   "Figure ① shows a triangle sitting directly on top of a rectangle, like a house.",
+   "In figure ①, a small rectangle hangs down from the middle of the big rectangle's top edge, inside it.",
+   "Figure ② shows two triangles side by side, joined near their inner top corners by a horizontal bar, forming an M-like shape.",
+   "Figure ③ shows two horizontal rectangles, one at the top and one at the bottom, joined by a narrower vertical rectangle on the left side.",
+   "Figure ④ shows a triangle at the top and two separate four-lobed cloud or flower shapes below it.",
+   "In figure ④, the triangle and the two cloud shapes do not touch each other.",
+   "Figure ⑤ shows three curved half-disc or crescent-like shapes placed side by side and touching each other.",
+   "Figure ⑥ shows two stacked upward-pointing chevron shapes sitting on a base shaped like a tray, with raised ends on both sides.",
+   "Option A groups ①③⑥ and ②④⑤.",
+   "Option B groups ①③⑤ and ②④⑥.",
+   "Option C groups ①②⑥ and ③④⑤.",
+   "Option D groups ①⑤⑥ and ②③④."
+  ]
+ },
+ "visualpuzzles_702": {
+  "verdict": "ok",
+  "facts": [
+   "Panel 1: circle top-left, diamond top-right, five-pointed star bottom-left, right triangle bottom-right.",
+   "Panel 2: five-pointed star top-left, plus/cross shape top-right, down arrow bottom-left, circle bottom-right.",
+   "Panel 3: down arrow top-left, triangle top-right, down arrow bottom-left, five-pointed star bottom-right.",
+   "Panel 4: down arrow top-left, crescent moon top-right, inverted trapezoid bottom-left, down arrow bottom-right.",
+   "Panel 5 is a question mark.",
+   "Option A: crescent top-left, down arrow top-right, five-pointed star bottom-left, inverted trapezoid bottom-right.",
+   "Option B: crescent top-left, down arrow top-right, five-pointed star bottom-left, down arrow bottom-right.",
+   "Option C: inverted trapezoid top-left, down arrow top-right, circle bottom-left, diamond bottom-right.",
+   "Option D: inverted trapezoid top-left, rectangle with its top-right corner cut off (a pentagon) top-right, eight-pointed star bottom-left, down arrow bottom-right.",
+   "All arrows in the figure are identical outlined block arrows pointing downward.",
+   "All shapes are black outlines with white fill."
+  ]
+ },
+ "visualpuzzles_740": {
+  "verdict": "ok",
+  "facts": [
+   "Each of the five given panels contains exactly two outline shapes drawn with straight lines that overlap and cross each other.",
+   "Panel 1 shows a pentagon overlapping a triangle.",
+   "Panel 2 shows two tilted quadrilaterals (rectangle-like) overlapping each other.",
+   "Panel 3 shows a rectangle overlapping a triangle that points to the right.",
+   "Panel 4 shows two triangles overlapping each other.",
+   "Panel 5 shows a tilted quadrilateral overlapping a triangle.",
+   "Option A shows two tilted quadrilaterals overlapping and crossing each other, all straight lines.",
+   "Option B shows a symmetric cross/plus-shaped outline made of straight lines, with a square visible at the centre, arranged upright and symmetrically.",
+   "Option C shows a triangle sitting on top of a square, with a horizontal line across the lower part of the square, arranged upright and symmetrically.",
+   "Option D shows a regular hexagon inscribed in a circle, so it includes a curved line."
+  ]
+ },
+ "visualpuzzles_1132": {
+  "verdict": "ok",
+  "facts": [
+   "Panel 1 is a single outlined four-pointed star.",
+   "Panel 2 is a large circle with a small outlined plus sign inside it, in the upper part; the plus does not touch the circle.",
+   "Panel 3 is an outlined curved arch band, with an outlined upward-pointing arrow below it.",
+   "Panel 4 has a small circle at the top containing a diagonal outlined band running from upper-left to lower-right, like a 'no' symbol.",
+   "Panel 4 also has a separate outlined plus sign below that circle.",
+   "Panel 5 is a question mark.",
+   "Option A is a black, filled sun-like shape with eight points and a white circle in the centre.",
+   "Option B is a circle with an X inside; the two crossing lines reach the circle's edge.",
+   "Option C is an oval face with two small separate oval eyes and a separate curved line for a mouth; none of these touch each other or the outline.",
+   "Option D is two concentric circles that do not touch."
+  ]
+ },
+ "visualpuzzles_1018": {
+  "facts": [
+   "Origin shows a brown animal with its head lowered to the ground among plants and twigs, appearing to feed.",
+   "Analogy shows a husky dog standing on grass with its head lowered to the ground.",
+   "Origin' shows a grey-and-white hamster on sand with its mouth at a millet spray, eating it.",
+   "Candidate A shows a grey mouse or rat on white insulation material next to wires, with its mouth near a wire.",
+   "Candidate B shows a white Labrador-type dog lying on grass with its nose down to the grass.",
+   "Candidate C shows a tan dog lying on a wooden floor, holding an object between its paws and chewing it.",
+   "Candidate D shows a rat behind cage bars, with its mouth on the bars.",
+   "Candidates B and C show dogs; candidates A and D show rodents."
+  ],
+  "verdict": "ok"
+ },
+ "visualpuzzles_817": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a single wildebeest in mid-air, leaping, with its legs off the ground.",
+   "Analogy shows a person in mid-air diving head-first toward water.",
+   "Origin' shows a herd of wildebeest walking through shallow water.",
+   "Candidate A shows a person on ice jumping toward icy water, with another person standing on the ice.",
+   "Candidate B shows a person in a head-first diving pose above water under a cloudy sky.",
+   "Candidate C shows a large group of wildebeest crossing a muddy river; no humans are visible.",
+   "Candidate D shows a person with a backpack and cap walking through a shallow rocky stream, standing in the water."
+  ]
+ },
+ "visualpuzzles_936": {
+  "verdict": "wrong",
+  "facts": [
+   "Each of the six figures is a square divided by internal lines, with one black-filled region.",
+   "In figure ①, the black region is a vertical strip in the lower-left part that reaches the bottom edge and fills the bottom-left corner. It does not reach the top edge.",
+   "In figure ①, white area exists both above the black strip and on either side of it.",
+   "In figure ②, the black region sits in the middle of the square and reaches only the right edge. White area surrounds it on the top, left and bottom.",
+   "In figure ③, the black region reaches the top edge near the upper right and extends down to about two-thirds of the height. It does not reach the bottom or left edges.",
+   "In figure ④, the black region is a wide band running from the left side of the square down to the bottom-right corner area. There is white area above the band and a separate white area below it at the bottom.",
+   "In figure ⑤, the black region is a diagonal band running from the top edge (right of centre) to the left edge. There is white area on both sides of the band.",
+   "In figure ⑥, the black region is a band across the top, running from the top-left corner area to the top-right corner. There is white area inside the notch above the band and white area below it."
+  ]
+ },
+ "visualpuzzles_401": {
+  "verdict": "wrong",
+  "facts": [
+   "The top row has five figures followed by a question mark in the sixth box.",
+   "Each figure is a closed outline made of straight line segments and divided into several smaller parts by internal lines.",
+   "Figure 1 has a rectangular body with a bar sticking out to the right at the top, and a long diagonal line runs from the lower left toward the upper right inside it.",
+   "Figure 4 has an outline shaped like the letter K or an arrowhead pointing left, made of slanted edges.",
+   "Option A has a V-shaped (chevron) outline with slanted sides, and its internal lines include slanted segments and a small inner V.",
+   "Option B has a stepped, Z-like outline with internal slanted lines.",
+   "Option C has an outline with a slanted left side and a pair of slanted lines inside forming a trapezoid-like central region.",
+   "Option D has an irregular blocky outline, similar to figure 2, with internal lines that include a small zigzag."
+  ]
+ },
+ "visualpuzzles_116": {
+  "facts": [
+   "The block is a rectangular stack of unit cubes 4 cubes wide (front face), 5 cubes deep (right face) and 3 layers tall.",
+   "Only the top face, the front face and the right face are visible.",
+   "Top face, front row (touching the front face), left to right: brown, brown, brown, brown.",
+   "Top face, 2nd row from front, left to right: blue, blue, brown, blue.",
+   "Top face, 3rd row from front, left to right: brown, brown, brown, blue.",
+   "Top face, 4th row from front, left to right: brown, blue, blue, brown.",
+   "Top face, back row, left to right: blue, blue, brown, brown.",
+   "Front face, top row, left to right: brown, brown, brown, brown.",
+   "Front face, middle row, left to right: brown, blue, brown, brown.",
+   "Front face, bottom row, left to right: blue, blue, brown, brown.",
+   "Right face, top row, front to back: brown, blue, blue, brown, brown.",
+   "Right face, middle row, front to back: brown, brown, brown, brown, blue.",
+   "Right face, bottom row, front to back: brown, brown, blue, blue, blue."
+  ],
+  "verdict": "ok"
+ },
+ "visualpuzzles_645": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a person in a helmet with a headlamp sitting on a large vehicle (tractor-like machine) in a dark setting.",
+   "Analogy shows a group of people in yellow protective suits and helmets standing on foot in a rocky, mine- or quarry-like area, with no vehicle.",
+   "Origin' shows a dark SUV/jeep driving through floodwater on a road, with a large tree and buildings in the background.",
+   "Candidate A shows a person with a backpack wading on foot through a rushing, rocky stream, with no vehicle.",
+   "Candidate B shows a dune buggy-type vehicle with people in it driving through a muddy stream surrounded by green vegetation.",
+   "Candidate C shows miners in hard hats operating a drill inside a dark underground mine; no floodwater is visible.",
+   "Candidate D shows a silhouetted worker with a tool in an orange-lit tunnel; no floodwater is visible."
+  ]
+ },
+ "visualpuzzles_783": {
+  "verdict": "ok",
+  "facts": [
+   "Figure ① is a gear outline with a small circle in its centre; the outer toothed outline is a closed loop.",
+   "Figure ② is a downward-pointing arrow above a separate horizontal line; its lines do not enclose any area.",
+   "Figure ③ is a line drawing of a dog's head in profile; its outline is not closed at the neck, so no area is fully enclosed.",
+   "Figure ④ is a pair of L-shaped axes with a zigzag line inside; none of the lines enclose an area.",
+   "Figure ⑤ is an alarm clock with a closed circular face, two bells on top, two legs, and clock hands inside the face.",
+   "Figure ⑥ is a laboratory flask (conical) whose outline is closed, with a few short horizontal lines inside.",
+   "Option A groups ①⑤⑥ and ②③④; B groups ①②⑤ and ③④⑥; C groups ①②④ and ③⑤⑥; D groups ①③⑤ and ②④⑥."
+  ]
+ },
+ "visualpuzzles_470": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows several workers in a facility handling bunches of green bananas laid out in trays.",
+   "Analogy shows several workers in white coats and hairnets in a white indoor processing facility with trays and boxes of food items.",
+   "Origin' is a close-up portrait of a man's face, smiling at the camera, holding a partly peeled yellow banana near his mouth.",
+   "Candidate A shows rows of long silver fish hanging to dry outdoors, with people in colourful clothes standing among the racks.",
+   "Candidate B shows an outdoor beach scene with large areas of small fish spread on the sand, and a few small distant figures.",
+   "Candidate C shows a woman with eyes closed putting a peeled banana into her mouth, in profile, against a plain pinkish background.",
+   "Candidate D shows a close-up of a man wearing a red-and-white checkered head scarf, looking at the camera, holding a lit cigarette in his hand."
+  ]
+ },
+ "visualpuzzles_640": {
+  "verdict": "leak",
+  "facts": [
+   "The pie is a large purple disc with a dark green blob shape in the center.",
+   "Around the edge of the disc there are light green pentagon shapes, each paired with a brown triangle beside it.",
+   "There are 9 light green pentagons in total around the disc.",
+   "There are 9 brown triangles in total around the disc.",
+   "Each brown triangle sits next to one pentagon, forming 9 pentagon-triangle pairs.",
+   "The 9 pairs are spaced roughly evenly around the circle.",
+   "Each pair has the same arrangement, with the triangle on the same rotational side of its pentagon.",
+   "The central dark green shape has a wavy, lobed outline."
+  ]
+ },
+ "visualpuzzles_731": {
+  "verdict": "ok",
+  "facts": [
+   "Each picture shows a black square, a grey triangle and a white circle overlapping.",
+   "Picture 1: the grey triangle covers both the white circle and the black square; white circle edges show beside the triangle, and black square corners show at the top.",
+   "Picture 1: inside the square, the white circle covers the black square where they overlap.",
+   "Picture 2: the white circle is fully visible and covers the square and triangle.",
+   "Picture 2: the triangle's grey tip shows above the square, and its grey bottom corners show only outside the square's sides; inside the square's bottom corners the area is black.",
+   "Picture 3: the black square is fully visible; the triangle shows only as a grey tip above and grey bottom corners outside the square; no white circle is visible.",
+   "Picture 4: the white circle is fully visible on top.",
+   "Picture 4: in the square's bottom corners the area is grey, with the triangle covering the black square; the top corners of the square are black.",
+   "Picture 5: the grey triangle is fully visible and covers the black square; only black square corners show beside it; no white circle is visible."
+  ]
+ },
+ "visualpuzzles_501": {
+  "verdict": "ok",
+  "facts": [
+   "Image1 is a top view of an umbrella with 8 triangular panels, one letter in each panel.",
+   "Going clockwise around image1 from the lower-left panel, the letters read K, A, N, G, A, R, O, O.",
+   "In image1, the letters are drawn with their tops pointing outward toward the rim; the G in the top panel appears upright.",
+   "Each option in image2 is a side view of the umbrella showing three panels with letters: a large middle one and two partial side panels.",
+   "Option A shows, from left to right, G, N, A, with N in the middle.",
+   "Option B shows, from left to right, K, O, O, with O in the middle.",
+   "Option C shows, from left to right, R, A, G, with A in the middle.",
+   "Option D shows, from left to right, A, G, N, with G in the middle."
+  ]
+ },
+ "visualpuzzles_138": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a brown-and-white dog with its head lowered to the grass in a green field, sniffing or eating.",
+   "Analogy shows a small brown rodent-like animal (resembling an agouti or deer-like small mammal) with its head lowered, eating from the ground among leaves and twigs.",
+   "Origin' shows a white dog with brown markings and a red collar eating from a bowl on a wooden deck.",
+   "Candidate A shows a golden retriever lying in snow chewing a stick.",
+   "Candidate B shows a close-up of a brown mouse holding food in its front paws and eating it.",
+   "Candidate C shows a groundhog or marmot in grass with purple and yellow flowers, with a flower near its mouth.",
+   "Candidate D shows a light-colored dog lying down with a white bone in its mouth."
+  ]
+ },
+ "visualpuzzles_716": {
+  "verdict": "leak",
+  "facts": [
+   "The figure has two rows of black dots.",
+   "The upper row contains 5 dots.",
+   "The lower row contains 6 dots.",
+   "Straight lines run between upper-row dots and lower-row dots.",
+   "Each upper dot has a line to every one of the 6 lower dots.",
+   "No lines connect two dots within the same row."
+  ]
+ },
+ "visualpuzzles_792": {
+  "verdict": "ok",
+  "facts": [
+   "Top row, panel 1: square split vertically; left half white, right half blue.",
+   "Top row, panel 2: square split horizontally; top half white, bottom half blue.",
+   "Top row, panel 3: square split vertically; left half blue, right half white.",
+   "Second row, panel 1: square split horizontally; top half black, bottom half yellow.",
+   "Second row, panel 2: square split vertically; left half yellow, right half black.",
+   "Second row, panel 3 is a dashed square with a question mark.",
+   "Option A: split horizontally; top half black, bottom half yellow.",
+   "Option B: split vertically; left half white, right half pink/red.",
+   "Option C: split horizontally; top half yellow, bottom half black.",
+   "Option D: split horizontally; top half blue, bottom half white."
+  ]
+ },
+ "visualpuzzles_429": {
+  "verdict": "leak",
+  "facts": [
+   "The top question pair shows two black folding chairs with X-shaped crossed legs, separated by a colon.",
+   "In the question's left chair, the backrest is on the right and the seat extends to the left, so the chair is seen mostly from its side.",
+   "In the question's right chair, the backrest is at the upper right and more of the seat front faces the viewer, so the chair is seen more from the front-left.",
+   "Option A shows two chairs with a solid black backrest and light wooden slats, with long legs extending outward.",
+   "In option A, the left chair's backrest is on the right with the slats extending to the left. The right chair is turned so that its legs extend toward the lower right.",
+   "Option B shows two grey cantilever armchairs with tubular frames. Both are seen from a similar front-left three-quarter view, with little visible difference in orientation.",
+   "Option C shows two tall-backed chairs with dark backrests and brown seats. The left one is seen from behind, and the right one is seen from the front with the brown seat visible.",
+   "Option D shows two black slatted chairs. In the left one the backrest is on the left and the seat extends to the right. The right one is seen more from the front."
+  ]
+ },
+ "visualpuzzles_1194": {
+  "verdict": "leak",
+  "facts": [
+   "Top pair: both chairs are dark cantilever armchairs with a sled-style base.",
+   "Top pair: the left chair is seen at a three-quarter angle with its seat facing toward the front-right.",
+   "Top pair: the right chair is seen at a three-quarter angle with its seat facing toward the front-left, mirroring the left chair.",
+   "Option A: the left chair is a wooden spindle-back chair seen almost straight from the front.",
+   "Option A: the right chair is the same chair seen in side profile, with the seat facing left.",
+   "Option B: the left chair is seen from behind, with its backrest facing the viewer.",
+   "Option B: the right chair is seen from the front at an angle, with its seat visible.",
+   "Option C: the left chair is a grey cushioned armchair on a wooden cantilever base, with its seat facing toward the front-right.",
+   "Option C: the right chair is the same chair with its seat facing toward the front-left, mirroring the left chair.",
+   "Option D: the left chair is a dark chair with a red seat, seen roughly from the front.",
+   "Option D: the right chair is the same chair seen nearly in side profile, with the seat facing left."
+  ]
+ },
+ "visualpuzzles_1152": {
+  "verdict": "ok",
+  "facts": [
+   "The left object has 3 cubes in an L shape: a white cube at bottom-left, a white cube stacked on top of it, and a gray cube to the right of the bottom-left cube.",
+   "In the left object, the gray cube sits at one end of the L, not at the corner; the corner cube is white.",
+   "Option A: the bottom row has 4 white cubes.",
+   "Option A: the second row, left to right, is gray, white, white, gray, with one gray cube on top above the third column.",
+   "Option B: the top row is gray in column 1 and white in column 2.",
+   "Option B: the middle row has 3 white cubes in columns 1–3, and the bottom row, left to right, is white, gray, white, gray.",
+   "Option C: the top row has gray cubes above columns 2 and 4, and the second row has 4 white cubes.",
+   "Option C: the third row has a gray cube in column 1 and a white cube in column 2, with one more white cube below column 2.",
+   "Option D: the top row has gray cubes only above columns 1 and 4.",
+   "Option D: the middle row has 4 white cubes.",
+   "Option D: the bottom row has 3 cubes, left to right white, gray, white, under columns 1–3.",
+   "Each option has 9 cubes in total, 3 of them gray."
+  ]
+ },
+ "visualpuzzles_851": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a 4 by 4 grid of small squares drawn with dotted lines.",
+   "Row 1 (top): only column 2 has a number, 2; the other three squares are empty.",
+   "Row 2: the numbers from left to right are 2, 1, 0, 3.",
+   "Row 3: only column 2 has a number, 0; the other three squares are empty.",
+   "Row 4 (bottom): only column 2 has a number, 3; the other three squares are empty.",
+   "The first match is a horizontal grey stick on the line between row 2 and row 3.",
+   "The match covers exactly one side of a small square, spanning column 1 from the left outer border to the vertical line between columns 1 and 2.",
+   "The match's dark head is at its right end, at the corner shared by columns 1–2 and rows 2–3; its left end is on the grid's left border.",
+   "The match is the bottom side of the square marked 2 in row 2, column 1, and the top side of the empty square in row 3, column 1.",
+   "Each match occupies one unit side of a small square along a dotted line."
+  ]
+ },
+ "visualpuzzles_214": {
+  "facts": [
+   "There are three square transparencies, each a 3x3 grid of small squares.",
+   "Transparency 1 (left): top row is black, black, white from left to right.",
+   "Transparency 1: middle row is white, white, white.",
+   "Transparency 1: bottom row is white, black, black.",
+   "Transparency 2 (middle): top row is white, black, black.",
+   "Transparency 2: middle row is white, white, white.",
+   "Transparency 2: bottom row is black, white, white.",
+   "Transparency 3 (right): top row is white, white, white.",
+   "Transparency 3: middle row is white, black, black.",
+   "Transparency 3: bottom row is black, black, white."
+  ],
+  "verdict": "ok"
+ },
+ "visualpuzzles_1186": {
+  "verdict": "leak",
+  "facts": [
+   "In image1 the fence has five vertical pickets with pointed tops, joined by two horizontal rails.",
+   "In image1 each picket has a white triangle just below its point; from left to right the triangles point up, down, up, down, up.",
+   "In image1 each picket has one white circle located between the two horizontal rails, with white vertical slits between the pickets beside the circles.",
+   "All four options in image2 show five pickets with the pointed ends at the bottom.",
+   "Option A: the white shapes near the points are right-angled half-triangles, not full isosceles triangles; the circles sit between the rails as in the original.",
+   "Option B: the circles are near the flat top edge of the pickets, above the upper rail, not in the same position relative to the rails as in image1.",
+   "Option B: triangles from left to right point down, up, down, up, down.",
+   "Option C: the circles sit between the rails; triangles from left to right point down, up, down, up, down.",
+   "Option D: the circles sit between the rails; triangles from left to right point up, down, up, down, up."
+  ]
+ },
+ "visualpuzzles_212": {
+  "verdict": "ok",
+  "facts": [
+   "Each of the six figures shows a triangle made of 15 small circles, arranged in rows of 1, 2, 3, 4, and 5 from top to bottom.",
+   "Each circle is either solid black or white (outlined).",
+   "Each figure contains a mix of black and white circles.",
+   "Let \"B\" represents black circle and \"W\" represents white circle.",
+   "figure ①",
+   "B",
+   "BW",
+   "WWB",
+   "WWBW",
+   "WBBWW",
+   "figure ②",
+   "B",
+   "WW",
+   "WBB",
+   "BBWW",
+   "WWBWW",
+   "figure ③",
+   "W",
+   "BW",
+   "BWW",
+   "BBWB",
+   "BWWWW",
+   "figure ④",
+   "W",
+   "WB",
+   "WWB",
+   "BBWW",
+   "BWBWW",
+   "figure ⑤",
+   "W",
+   "BW",
+   "WBW",
+   "BBWB",
+   "WWBWW",
+   "figure ⑥",
+   "W",
+   "WB",
+   "WWB",
+   "WWBB",
+   "BBWWW",
+   "Option A groups ①④⑥ and ②③⑤; option B groups ①⑤⑥ and ②③④; option C groups ①②⑥ and ③④⑤; option D groups ①③⑥ and ②④⑤."
+  ]
+ },
+ "visualpuzzles_701": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a person on a three-wheeled cycle (a cycle-rickshaw style tricycle) on a dirt road.",
+   "Analogy shows cyclists riding two-wheeled racing bicycles on a paved road, wearing helmets and cycling kit.",
+   "Origin' shows a woman sitting on a small red three-wheeled children's tricycle.",
+   "Analogy' is a question mark.",
+   "Option A shows two young girls riding a red three-wheeled tricycle on a paved path.",
+   "Option B shows a group of people riding two-wheeled bicycles on a city street.",
+   "Option C shows a toddler on a small red three-wheeled tricycle indoors.",
+   "Option D shows a man on a stationary exercise bike in a gym setting."
+  ]
+ },
+ "visualpuzzles_852": {
+  "facts": [
+   "The figure is a square grid of 5 rows and 5 columns of cells.",
+   "The bird (a turkey) is in the leftmost column (column 1), in the 4th row from the top (2nd row from the bottom).",
+   "The monkey is in the rightmost column (column 5), in the 2nd row from the top.",
+   "The monkey is up and to the right of the bird.",
+   "No other objects or obstacles appear in any grid cell."
+  ],
+  "verdict": "ok"
+ },
+ "visualpuzzles_94": {
+  "verdict": "ok",
+  "facts": [
+   "Figure ① is a U-shaped band made of two concentric semicircular arcs, closed at each end by a short straight segment.",
+   "Figure ① has a short vertical straight segment across the band at the bottom middle, dividing it into two parts.",
+   "Figure ② is a sector-like shape: two straight sides meet at a sharp vertex at the lower left, and an outward-bulging arc closes it on the right.",
+   "Figure ③ is a circle with one quarter (upper right) cut out, bounded by a large arc and two perpendicular straight segments.",
+   "Figure ④ is an oval-like outer curve with a horizontal straight line across its top. A semicircular arc hangs down from that straight line inside the shape.",
+   "Figure ⑤ is a small shape with a horizontal straight top edge, a curved left side, and a concave curve running from the bottom up to the top right point.",
+   "Figure ⑥ is a four-pointed star whose four edges are inward-curving arcs.",
+   "In figure ⑥, straight lines run from the top point to the left and right points, and a horizontal straight line joins the left and right points.",
+   "Each of the six figures contains both straight lines and curved lines."
+  ]
+ },
+ "visualpuzzles_620": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a 5x5 grid; the leftmost column (shaded mauve) holds row labels and the bottom row (shaded blue) holds column labels, with the bottom-left cell empty.",
+   "The left-column row labels from top to bottom are S, K, Q, Y.",
+   "The bottom-row column labels from left to right are M, F, A, G.",
+   "The inner row labeled S contains, from left to right: G, C, W, L.",
+   "The inner row labeled K contains, from left to right: N, H, Q, V.",
+   "The inner row labeled Q contains, from left to right: B, M, A, T.",
+   "The inner row labeled Y contains, from left to right: F, Y, K, X."
+  ]
+ },
+ "visualpuzzles_1141": {
+  "verdict": "ok",
+  "facts": [
+   "Panel 1: a hexagon outline (drawn with a double line) contains two triangles: a small inverted triangle near the top and a larger right triangle lower down.",
+   "Panel 2: a rectangle contains one irregular four-sided shape.",
+   "Panel 3: a long thin triangle contains one small triangle.",
+   "Panel 4: an irregular concave outer outline with V-notches contains a rectangle, and the rectangle contains a small triangle.",
+   "Panel 5: an irregular five-sided outline contains a regular pentagon.",
+   "In every option the outer outline is a six-sided arrow/chevron shape with one notched (concave) side.",
+   "Option A: the outer shape contains a small square and a parallelogram.",
+   "Option B: the outer shape contains a right triangle (touching the outer outline) and a parallelogram.",
+   "Option C: the outer shape contains a small square and a small inverted triangle.",
+   "Option D: the outer shape contains a right triangle and a small inverted triangle."
+  ]
+ },
+ "visualpuzzles_224": {
+  "verdict": "leak",
+  "facts": [
+   "The left figure is a single shape with a dark oval center outlined in red and two gray tapered rays.",
+   "In the left figure, one long ray points up and slightly to the right, and a shorter ray points up and to the left.",
+   "The right figure has the same dark oval center with a red outline and many gray tapered rays radiating from it.",
+   "The right figure has 9 rays in total.",
+   "The right figure's rays point: up-right (long), up-left (steep), left-up, right-up, right, down-right, down-left, and two rays pointing nearly straight down side by side.",
+   "The right figure contains an up-right long ray and a left-up ray in the same positions as the two rays of the left figure.",
+   "All rays in the right figure meet at the single central oval."
+  ]
+ },
+ "visualpuzzles_581": {
+  "verdict": "ok",
+  "facts": [
+   "Every panel and every option contains one black filled shape and one white outlined shape.",
+   "Top-left group, panel 1: a black flag-like shape (a pennant on a short pole) on the left, joined to a white swallowtail ribbon-shaped polygon at its lower right.",
+   "Top-left group, panel 2: a black angular shape on the left and top, joined to a white bookmark-like shape with a V-notch at its bottom.",
+   "Top-left group, panel 3: a white hook-like stepped shape at the top, joined to a black stepped shape at the lower right.",
+   "Top-right group, panel 1: a black shape with a wide trapezoid base and a vertical post on the left, joined to a white U/comb-like shape at the upper right.",
+   "Top-right group, panel 2: a white chevron/V-arrow shape at the lower left, joined to a black angular shape at the upper right.",
+   "Top-right group, panel 3 is the question mark.",
+   "Option A: a white shape with a jagged/notched left side, and a black vertical bar on its right.",
+   "Option B: a black flag/pennant shape on the left, and a white shape on the right shaped like a U turned on its side.",
+   "Option C: a black triangular wedge shape on the left, and a white T/cross-like stepped shape on the right.",
+   "Option D: a white arrow pointing right at the top, and a black trapezoid at the bottom."
+  ]
+ },
+ "visualpuzzles_530": {
+  "verdict": "ok",
+  "facts": [
+   "Origin: a dog has a flat wooden board or plank held between its teeth.",
+   "Analogy: a German shepherd is biting a rope tug toy whose other end is held by a human hand.",
+   "Origin': a person in a white martial-arts uniform with a black belt is kneeling low, striking downward, with broken orange-lit pieces of material in front of them in a gym.",
+   "Analogy' is a question mark.",
+   "Candidate A: a golden puppy on grass pulls on a rope toy held by a person's hand.",
+   "Candidate B: a man in a white martial-arts uniform strikes downward at a stack of slabs resting on concrete blocks.",
+   "Candidate C: two raised fists against a blue sky, each wrist wrapped in rope, with the rope between them apparently broken apart.",
+   "Candidate D: a grimacing man holds out his hand between two upright wooden boards held by other people."
+  ]
+ },
+ "visualpuzzles_202": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a dark jeep with people in it driving up a sandy, dry dirt slope.",
+   "Analogy shows several people walking on foot across a dry, barren hillside toward a mountain.",
+   "Origin' shows a red jeep driving through a shallow river, splashing water.",
+   "Analogy' is a question mark.",
+   "Candidate A shows several hikers with backpacks walking on dry, hilly terrain.",
+   "Candidate B shows a person in a blue jacket wading on foot through a river, with water around their legs.",
+   "Candidate C shows a dark jeep driving through water, splashing.",
+   "Candidate D shows a dark red jeep in a shallow stream near a rocky cliff and a gravel bank."
+  ]
+ },
+ "visualpuzzles_451": {
+  "verdict": "leak",
+  "facts": [
+   "The figure is a red disc decorated with repeated shapes arranged in rings around the centre.",
+   "There are 11 large bright-green circles evenly spaced in a ring near the outer edge of the disc.",
+   "There are 11 smaller medium-green circles evenly spaced in a ring inside the ring of large circles.",
+   "There are 11 small orange pentagons arranged in a small ring around the centre of the disc.",
+   "Dark-green polygon shapes partly hidden behind the large green circles appear near the rim, one beside each large circle.",
+   "Small purple slivers are visible at the rim of the disc between the large circles.",
+   "The decorations in each ring are the same size and evenly spaced around the centre."
+  ]
+ },
+ "visualpuzzles_29": {
+  "verdict": "ok",
+  "facts": [
+   "Every figure is a flat-topped hexagon divided into 6 triangles by three lines through the centre, with black dots placed either outside the hexagon or inside one of the triangles.",
+   "Row 1, panel 1: outside dots at the top-left vertex and the bottom-right vertex; one inside dot in the top triangle.",
+   "Row 1, panel 2: outside dots above the top edge and below the bottom edge; one inside dot in the upper-left triangle.",
+   "Row 1, panel 3: outside dots at the top-right vertex and the bottom-left vertex; one inside dot in the lower-left triangle.",
+   "Row 2, panel 1: outside dots at the top-left vertex and the top-right vertex; one inside dot in the bottom triangle.",
+   "Row 2, panel 2: outside dots at the top-right vertex and below the bottom edge; one inside dot in the upper-right triangle.",
+   "Row 2, panel 3: outside dots at the top-left vertex and below the bottom edge; one inside dot in the upper-left triangle.",
+   "Row 3, panel 1: one outside dot at the top-left vertex; inside dots in the upper-right triangle and the bottom triangle.",
+   "Row 3, panel 2: one outside dot at the bottom-right vertex; inside dots in the top triangle and the lower-left triangle.",
+   "Option A: one outside dot at the top-left vertex; inside dots in the lower-left triangle and the lower-right triangle.",
+   "Option B: one outside dot at the top-left vertex; inside dots in the upper-right triangle and the bottom triangle.",
+   "Option C: one outside dot below the bottom edge; inside dots in the upper-left triangle and the upper-right triangle.",
+   "Option D: one outside dot at the bottom-right vertex; one inside dot in the upper-right triangle and one inside dot in the bottom triangle."
+  ]
+ },
+ "visualpuzzles_1229": {
+  "verdict": "leak",
+  "facts": [
+   "There are 3 rabbits in the image.",
+   "There are 4 ducks in the image.",
+   "There is 1 dog in the image.",
+   "There are 2 cats in the image, both in the bottom row.",
+   "Each cat has a blue collar.",
+   "The dog has a blue collar.",
+   "The rabbits do not wear collars.",
+   "The ducks do not wear collars and stand on two legs."
+  ]
+ },
+ "visualpuzzles_558": {
+  "verdict": "leak",
+  "facts": [
+   "The question pair shows two identical gray office chairs with five-star wheeled bases.",
+   "In the question, the left office chair is seen from the front, turned slightly toward the viewer's left.",
+   "In the question, the right office chair is turned further toward the viewer's left, showing more of its side.",
+   "Option A shows two dark brown lounge chairs with thin metal legs, both facing toward the viewer's left.",
+   "In option A, the right lounge chair is turned more toward a side profile than the left one.",
+   "Option B shows two black chairs with curved backs and four thin legs, both with very similar orientations and a small difference between them.",
+   "Option C shows two white shell chairs on pedestal bases; the left one is seen with its backrest toward the viewer, the right one is seen more from the front-right.",
+   "Option D shows two blue armchairs; the left one is seen almost in side profile, the right one in a front three-quarter view."
+  ]
+ },
+ "visualpuzzles_871": {
+  "verdict": "ok",
+  "facts": [
+   "There are seven children in a row, all holding hands in a chain.",
+   "Child 1 (leftmost, pink dress, brown pigtails) is shown from the back; the face is not visible.",
+   "Child 2 (blonde hair, red top, blue skirt) is shown from the back; the face is not visible.",
+   "Child 3 (orange hair, light blue shirt, blue shorts) faces the viewer.",
+   "Child 4 (curly brown hair, green overalls) faces the viewer.",
+   "Child 5 (red hair, green dress) faces the viewer.",
+   "Child 6 (curly blond hair, light blue shirt, brown trousers) is shown from the back; the face is not visible.",
+   "Child 7 (rightmost, brown pigtails, orange dress) faces the viewer.",
+   "Each pair of neighbouring children is joined by one handhold, so there are six handholds."
+  ]
+ },
+ "visualpuzzles_1154": {
+  "verdict": "ok",
+  "facts": [
+   "Origin shows a man in a light blue shirt and red tie with his mouth open and a hand on his chest.",
+   "Analogy shows a seal with its mouth wide open.",
+   "Origin' shows a person lying down asleep on sand under a thatched shade on a beach.",
+   "Candidate A shows several people reclining on lounge chairs on a deck, with a woman standing behind them.",
+   "Candidate B shows a polar bear lying down with its eyes closed near a rock.",
+   "Candidate C shows a seal lying on its side on sand with its eyes closed.",
+   "Candidate D shows a sea lion facing the camera with its mouth open and tongue visible."
+  ]
+ },
+ "visualpuzzles_828": {
+  "verdict": "ok",
+  "facts": [
+   "In image1, the wood is a rounded cylinder seen from the side, with four notches along the top edge and four along the bottom edge.",
+   "In image1, the two ends of the band hook over the top edge, at the 1st (leftmost) and 4th (rightmost) top notches.",
+   "In image1, the band shows a vertical line on the front from top notch 1 to bottom notch 1.",
+   "In image1, the band shows a diagonal line on the front from top notch 2 down-right to bottom notch 3.",
+   "In image1, the band shows a diagonal line on the front from top notch 3 down-right to bottom notch 4.",
+   "To the right of the wood in image1 is a rotation symbol: a horizontal axis line with a curved arrow around it, pointing downward at the front. This indicates turning about the long horizontal axis.",
+   "Option A: the band ends hook over the top edge at notches 1 and 4. It has one diagonal from bottom notch 1 up-right to top notch 2, then vertical lines at notches 3 and 4.",
+   "Option B: the band ends hook under the bottom edge at notches 1 and 4. It has one diagonal from top notch 1 down-right to bottom notch 2, then vertical lines at notches 3 and 4.",
+   "Option C: the band ends hook under the bottom edge at notches 1 and 4. It has a diagonal from top notch 1 down-right to bottom notch 2, a longer diagonal from top notch 2 down-right to bottom notch 4, and a vertical line at notch 4.",
+   "Option D: the band ends hook under the bottom edge at notches 1 and 4. It has one long diagonal from top notch 1 down-right to bottom notch 4, and a vertical line at notch 4."
+  ]
+ },
+ "visualpuzzles_703": {
+  "verdict": "ok",
+  "facts": [
+   "The figure is a 4 x 4 grid of squares.",
+   "Row 1, from left to right: 1, empty, x, 2.",
+   "Row 2, from left to right: 4, 1, empty, empty.",
+   "Row 3, from left to right: empty, 3, empty, empty.",
+   "Row 4, from left to right: empty, 2, empty, empty.",
+   "The x is in row 1, column 3.",
+   "Column 3 contains no numbers other than x.",
+   "Column 2 contains, from top to bottom: empty, 1, 3, 2."
+  ]
+ }
+}

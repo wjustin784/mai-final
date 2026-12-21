@@ -78,6 +78,28 @@ class Facts(unittest.TestCase):
                 self.assertEqual(json.load(f), {'a': ['edited'], 'b': ['fb']})
             self.assertIn('a: the two edited texts differ', log.getvalue())
 
+    def test_split_review(self):
+        from review_facts import assign
+        ids = [f'mv_{i}' for i in range(10)] + [f'vp_{i}' for i in range(6)]
+        parts = assign(ids, overlap=4)
+        both = set(parts['A']) & set(parts['B'])
+        self.assertEqual(len(both), 4)
+        self.assertEqual({q.split('_')[0] for q in both}, {'mv', 'vp'})
+        self.assertEqual(set(parts['A']) | set(parts['B']), set(ids))
+        self.assertEqual((len(parts['A']), len(parts['B'])), (10, 10))
+        with tempfile.TemporaryDirectory() as tmp:
+            draft = {q: {'dataset': 'd', 'facts': [f'f{q}'], 'sufficient': True, 'uncertain': []} for q in 'abcd'}
+            who = {'A': ['a', 'c'], 'B': ['b', 'c', 'd']}
+            a = {'a': {'verdict': 'ok'}, 'c': {'verdict': 'ok'}}
+            b = {'b': {'verdict': 'leak'}, 'c': {'verdict': 'wrong'}, 'd': {'verdict': 'ok', 'facts': ['new']}}
+            for name, value in (('draft', draft), ('a', a), ('b', b), ('who', who)):
+                with open(f'{tmp}/{name}.json', 'w') as f:
+                    json.dump(value, f)
+            with contextlib.redirect_stdout(io.StringIO()):
+                merge(f'{tmp}/a.json', f'{tmp}/b.json', f'{tmp}/draft.json', f'{tmp}/out.json', f'{tmp}/who.json')
+            with open(f'{tmp}/out.json') as f:
+                self.assertEqual(json.load(f), {'a': ['fa'], 'd': ['new']})
+
 
 if __name__ == '__main__':
     unittest.main()

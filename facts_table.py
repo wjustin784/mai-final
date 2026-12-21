@@ -1,17 +1,20 @@
 """Accuracy with and without verified visual facts, on the questions in facts/facts.json.
 
-  python facts_table.py [--facts facts/facts.json] [--errors errors/gemini-decision-2-facts-aware]
+  python facts_table.py [--facts facts/facts_all.json] [--with-facts results_facts_all]
+  python facts_table.py --facts facts/facts.json --with-facts results_facts     # round 1 only (39 questions)
 
 Every question was picked because the baseline got it wrong without facts (and Decision called it perception),
 so the baseline's accuracy without facts is 0 by construction. If --errors holds Decision judgments of the
 wrong answers with facts (classify_errors.py --facts facts/facts.json ...), their categories are listed, and each
 method is compared with the baseline on the questions both got wrong: how often only one of the two is judged
 evidence_utilization (the response does not use the facts it was given). errors/gemini-decision-2-facts holds an
-older judging in which the judge did not see the facts.
+older judging in which the judge did not see the facts. A last table needs no judge: the share of the facts' word
+4-grams that each response repeats, compared with the baseline question by question (sign test).
 """
 import argparse
 import json
 import os
+import re
 from collections import Counter
 
 from mmdiag.judge import error_key, load_judgments, load_runs
@@ -20,15 +23,27 @@ from summarize import mcnemar
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
 
+def fact_overlap(facts, response, n=4):
+    """Share of the facts' word n-grams that the response repeats word for word: a judge-free sign of whether
+    the response works from the facts it was given."""
+    def grams(text):
+        w = re.findall(r'[a-z0-9]+', text.lower())
+        return {tuple(w[i:i + n]) for i in range(len(w) - n + 1)}
+    given = grams(' '.join(facts))
+    return len(given & grams(response)) / max(1, len(given))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--facts', default=os.path.join(ROOT, 'facts', 'facts.json'))
+    ap.add_argument('--facts', default=os.path.join(ROOT, 'facts', 'facts_all.json'))
     ap.add_argument('--results', default=os.path.join(ROOT, 'results'))
-    ap.add_argument('--with-facts', default=os.path.join(ROOT, 'results_facts'))
+    ap.add_argument('--with-facts', default=os.path.join(ROOT, 'results_facts_all'))
     ap.add_argument('--errors', default=os.path.join(ROOT, 'errors', 'gemini-decision-2-facts-aware'))
     args = ap.parse_args()
     with open(args.facts) as f:
-        ids = set(json.load(f))
+        given = json.load(f)
+    ids = set(given)
+    overlap = {}   # tag -> {id: share of the facts repeated}
     judged = load_judgments(args.errors)
 
     labels = {}   # (tag, id) -> category of the wrong answer with facts, both datasets
@@ -47,6 +62,7 @@ def main():
             gained = sum(a[q]['correct'] and not b[q]['correct'] for q in qs)
             lost = sum(b[q]['correct'] and not a[q]['correct'] for q in qs)
             cut = sum(a[q]['truncated'] for q in qs)
+            overlap.setdefault(tag, {}).update({q: fact_overlap(given[q], a[q]['response']) for q in qs})
             for q in qs:
                 if not a[q]['correct'] and not a[q]['truncated'] and (k := error_key(a[q])) in judged:
                     labels[tag, q] = judged[k]['primary']
@@ -65,6 +81,16 @@ def main():
             only_m = sum(labels[tag, q] == eu != labels['baseline', q] for q in both)
             only_b = sum(labels['baseline', q] == eu != labels[tag, q] for q in both)
             print(f'| {tag} | {len(both)} | {only_m} | {only_b} | {mcnemar(only_m, only_b):.2g} |')
+
+    if overlap.get('baseline'):
+        base = overlap['baseline']
+        print('\n## Share of the given facts repeated in the response (word 4-grams; no judge, all questions)\n')
+        print('| run | mean | repeats more than the baseline | less | p (sign test) |\n|---|---|---|---|---|')
+        for tag, share in overlap.items():
+            more = sum(share[q] > base[q] for q in share)
+            less = sum(share[q] < base[q] for q in share)
+            print(f'| {tag} | {sum(share.values()) / len(share):.0%} | '
+                  + ('- | - | - |' if tag == 'baseline' else f'{more} | {less} | {mcnemar(more, less):.2g} |'))
 
 
 if __name__ == '__main__':

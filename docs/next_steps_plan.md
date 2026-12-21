@@ -5,6 +5,7 @@
 > - 步驟 1：完成，667 組，花費 9 美元。結果在 [results_summary.md](results_summary.md) 的 4b 節。主要發現：82% 的「修好 / 弄壞」其實是猜的。
 > - 新增（組員建議）：全部 1,066 個答對的回答分成「真的對 / 猜對」，免費。結果在 4c 節：VTI 讓真的對的題目明顯變少，VCD 沒有變差。
 > - 步驟 2：完成。兩位組員確認後用 39 題（MathVision 25、VisualPuzzles 14）。給了正確事實，baseline 也只多答對 8 題，模型常常不用、甚至違背給它的事實；方法加事實沒有比 baseline 加事實好。結果在 4d 節。
+> - 步驟 2 擴大（2026-12-21）：第二輪再確認 235 題，合計 **222 題**（MathVision 138、VisualPuzzles 84）。baseline 加事實答對 46/222；方法加事實沒有比較好（p ≥ 0.60）；PAI 明顯不用給它的事實（判題和不靠判題的重複比例都顯著）。結果在 4d 節。
 > - GQA：組員跑到 600 題，但標準答案爭議多，先以另外 3 個 benchmark 為主，GQA 放附錄。
 
 2026-12-19 · Group 23
@@ -100,8 +101,8 @@
 
 > **進度（2026-12-20 更新）：** 已依此 rubric 重判 120 個**答錯**的回答：judge 看得到該次的完整事實，
 > 違背或沒用到已給事實算 `evidence_utilization`，只有事實沒涵蓋的細節看錯才算 `perception`。
-> 程式是 `classify_errors.py --facts facts/facts.json`，結果在 `errors/gemini-decision-2-facts-aware/`，
-> 表格和結論見 `results_summary.md` 4d。**還沒做：** 30 個答對回答的過程判定、世界知識 subtag、
+> 程式是 `classify_errors.py --facts facts/facts_all.json --results results_facts_all`（2026-12-21 已擴大到 222 題），結果在 `errors/gemini-decision-2-facts-aware/`，
+> 表格和結論見 `results_summary.md` 4d。**還沒做：** 答對回答的過程判定、世界知識 subtag、
 > 「不確定／事實不足」另記狀態（Decision 只能選一類，目前只能從 low confidence 看出來）。
 
 若重判，judge 必須同時看到圖片、題目、**該次實際提供的完整視覺事實**、標準答案及完整回答，

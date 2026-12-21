@@ -3,7 +3,7 @@
   python make_figures.py            # writes docs/figures/*.png
 
 Needs matplotlib (and Pillow, used by mmdiag.judge). Every number is computed here from results/,
-results_facts/ and errors/; nothing is typed in by hand.
+results_facts_all/ and errors/; nothing is typed in by hand.
 """
 import json
 import os
@@ -156,12 +156,12 @@ def errors():
 
 
 def facts():
-    with open(os.path.join(ROOT, 'facts', 'facts.json')) as f:
+    with open(os.path.join(ROOT, 'facts', 'facts_all.json')) as f:
         ids = set(json.load(f))
     before = {t: 0 for t in RUNS}
     after = {t: 0 for t in RUNS}
     for ds in ['visualpuzzles', 'mathvision']:
-        b, a = load_runs(os.path.join(ROOT, 'results'), ds), load_runs(os.path.join(ROOT, 'results_facts'), ds)
+        b, a = load_runs(os.path.join(ROOT, 'results'), ds), load_runs(os.path.join(ROOT, 'results_facts_all'), ds)
         for t in RUNS:
             before[t] += sum(b[t][q]['correct'] for q in a[t] if q in ids)
             after[t] += sum(a[t][q]['correct'] for q in a[t] if q in ids)
@@ -169,14 +169,61 @@ def facts():
     for i, t in enumerate(RUNS):
         bar(ax, i - 0.19, before[t], TINT[t], width=0.36)
         bar(ax, i + 0.19, after[t], COLOR[t], width=0.36)
-        ax.text(i - 0.19, before[t] + 0.4, str(before[t]), ha='center', fontsize=12, color=INK2)
-        ax.text(i + 0.19, after[t] + 0.4, str(after[t]), ha='center', fontsize=12, color=INK, fontweight='bold')
+        ax.text(i - 0.19, before[t] + 0.8, str(before[t]), ha='center', fontsize=12, color=INK2)
+        ax.text(i + 0.19, after[t] + 0.8, str(after[t]), ha='center', fontsize=12, color=INK, fontweight='bold')
     ax.set_xticks(range(4), [NAMES[t] for t in RUNS])
     ax.set_ylabel(f'Right answers (of {len(ids)})')
-    ax.set_ylim(0, 12)
+    ax.set_ylim(0, max(after.values()) * 1.25)
     ax.legend(handles=[Patch(color='#cccccc', label='Without facts'),
-                       Patch(color='#555555', label='With verified facts')], loc='upper right', fontsize=12)
+                       Patch(color='#555555', label='With verified facts')], loc='upper center',
+              bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=12)
     save(fig, 'fig5_facts.png')
+
+
+def facts_use():
+    """Left: how the wrong answers with facts go wrong. Right: how much of the facts each response repeats."""
+    from facts_table import fact_overlap
+    with open(os.path.join(ROOT, 'facts', 'facts_all.json')) as f:
+        given = json.load(f)
+    judged = load_judgments(os.path.join(ROOT, 'errors', 'gemini-decision-2-facts-aware'))
+    cats = {t: Counter() for t in RUNS}
+    share = {t: [] for t in RUNS}
+    for ds in ['visualpuzzles', 'mathvision']:
+        runs = load_runs(os.path.join(ROOT, 'results_facts_all'), ds)
+        for t in RUNS:
+            for q, r in runs[t].items():
+                share[t].append(fact_overlap(given[q], r['response']))
+                if not r['correct'] and not r['truncated']:
+                    c = judged[error_key(r)]['primary']
+                    cats[t][c if c in ('evidence_utilization', 'reasoning') else 'other'] += 1
+    groups = [('evidence_utilization', 'Ignores or contradicts the facts', '#c0392b'),
+              ('reasoning', 'Faulty reasoning', '#7f8c8d'), ('other', 'Other', '#d5d5d5')]
+    fig, (left, right) = plt.subplots(1, 2, figsize=(12, 4.6), gridspec_kw={'width_ratios': [1.35, 1]})
+    for i, t in enumerate(RUNS):
+        total, bottom = sum(cats[t].values()), 0
+        for key, _, color in groups:
+            v = 100 * cats[t][key] / total
+            left.bar(i, v, bottom=bottom, color=color, width=0.6, edgecolor='white', linewidth=2)
+            if v >= 8:
+                left.text(i, bottom + v / 2, f'{v:.0f}%', ha='center', va='center', fontsize=12,
+                          color='white' if key != 'other' else INK)
+            bottom += v
+        left.text(i, 102, f'n={total}', ha='center', fontsize=11, color=INK2)
+    left.set_xticks(range(4), [NAMES[t] for t in RUNS])
+    left.set_ylim(0, 110)
+    left.set_ylabel('Share of wrong answers (%)')
+    left.set_title('Why answers stay wrong with the facts', loc='left')
+    left.legend(handles=[Patch(color=c, label=l) for _, l, c in groups], loc='upper center',
+                bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=11)
+    means = [100 * sum(share[t]) / len(share[t]) for t in RUNS]
+    for i, (t, m) in enumerate(zip(RUNS, means)):
+        bar(right, i, m, COLOR[t], width=0.6)
+        right.text(i, m + 0.8, f'{m:.0f}%', ha='center', fontsize=12, fontweight='bold')
+    right.set_xticks(range(4), [NAMES[t] for t in RUNS])
+    right.set_ylim(0, max(means) * 1.3)
+    right.set_ylabel('Given facts repeated (%)')
+    right.set_title('Facts repeated in the answer', loc='left')
+    save(fig, 'fig6_facts_use.png')
 
 
 if __name__ == '__main__':
@@ -185,3 +232,4 @@ if __name__ == '__main__':
     right_answers()
     errors()
     facts()
+    facts_use()
