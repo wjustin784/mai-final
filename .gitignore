@@ -8,3 +8,8 @@ label_sheet*.html
 logs_judge/
 facts_sheet.html
 facts/pending_batches.json
+
+# Local session notes and downloaded archive
+/docs/local_handoff.md
+/docs/intervention_audit.md
+/gqa_results.tar.gz

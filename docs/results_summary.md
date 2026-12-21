@@ -295,6 +295,7 @@ VTI 新增批次有 4 個回答觸及 token 上限；依其已輸出內容判題
 
 ## 6. 可以討論的下一步
 
+- **初步觀察（2026-12-21）**：現有 667 組配對中的方法別 visual subtype 與案例，整理於 [partial_observations.md](partial_observations.md)。VTI 的漏看元素是較明顯的線索；VCD／PAI 的表面模式需連同 explanation soundness 解讀。這些是探索性觀察，不是已確認的機制結論。
 - 在一小部分題目上調整超參數（α 等），看方法沒效是不是參數的問題。
 - 用 Claude 重新判 MathVision 的錯題（842 題，約 8 美元），確認 VCD「perception 換成 reasoning」的趨勢是不是真的，而不是 Decision 的偏差。
 - 補做第二個 backbone（例如 LLaVA），看結果是 Qwen 特有的，還是各個 model 都一樣。
