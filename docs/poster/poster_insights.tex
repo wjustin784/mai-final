@@ -1,0 +1,151 @@
+% Separate insight-led alternative; docs/poster/poster.tex is intentionally untouched.
+% Build from docs/poster/: pdflatex -interaction=nonstopmode -halt-on-error poster_insights.tex
+% Existing plots: python make_figures.py (from repository root).
+\documentclass{article}
+\usepackage[paperwidth=841mm,paperheight=1189mm,margin=24mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{tgheros,anyfontsize,graphicx}
+\usepackage[most]{tcolorbox}
+\usepackage{array,booktabs,colortbl,amssymb,enumitem}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\graphicspath{{../figures/}}
+\renewcommand{\familydefault}{\sfdefault}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\definecolor{navy}{HTML}{18213A}
+\definecolor{ink}{HTML}{2D3748}
+\definecolor{orange}{HTML}{DF7A30}
+\definecolor{cream}{HTML}{F7F4EE}
+\definecolor{blue}{HTML}{257DE0}
+\definecolor{teal}{HTML}{087F72}
+\definecolor{red}{HTML}{B23D36}
+\definecolor{muted}{HTML}{596579}
+\newcommand{\bodyfont}{\fontsize{27}{35}\selectfont}
+\newcommand{\smallfont}{\fontsize{22}{29}\selectfont}
+\newcommand{\bigclaim}[1]{{\fontsize{34}{41}\selectfont\bfseries\color{navy}#1\par}\vspace{4mm}}
+\newcommand{\tagline}[2]{\textbf{\color{#1}#2}}
+\newtcolorbox{panel}[2][navy]{enhanced,colback=white,colframe=#1,
+  boxrule=1mm,arc=3mm,left=9mm,right=9mm,top=6mm,bottom=7mm,
+  colbacktitle=#1,coltitle=white,fonttitle=\fontsize{35}{43}\selectfont\bfseries,
+  toptitle=4mm,bottomtitle=4mm,title={#2},before upper={\bodyfont\color{ink}\raggedright}}
+\newtcolorbox{callout}{colback=cream,colframe=cream,arc=2mm,
+  left=6mm,right=6mm,top=4mm,bottom=4mm,before upper={\bodyfont\color{navy}\raggedright}}
+\setlist[itemize]{leftmargin=10mm,itemsep=3mm,topsep=3mm}
+\begin{document}
+\color{ink}
+
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=0mm,left=15mm,right=15mm,top=10mm,bottom=11mm]
+{\fontsize{27}{34}\selectfont\bfseries\color{orange}MULTIMODAL AI \textbullet{} GROUP 23 \textbullet{} QWEN2.5-VL-7B-INSTRUCT}\par\vspace{7mm}
+{\fontsize{72}{80}\selectfont\bfseries\color{white}What Do Visual Interventions Fix,\\and What Do They Break?}\par\vspace{7mm}
+{\fontsize{35}{44}\selectfont\color{white}PAI reveals a tradeoff: emphasizing the image can come at the cost of using correct text evidence.}\par\vspace{7mm}
+{\fontsize{25}{32}\selectfont\color{white}Wu, Ting-Xuan \quad Chiu, Ting-Chieh \quad Ma, Ting-Xuan \quad Hsieh, Cheng-Po \hfill National Taiwan University}
+\end{tcolorbox}
+\vspace{7mm}
+
+\begin{minipage}[t]{0.488\linewidth}\vspace{0pt}
+\begin{panel}{The question: better evidence, or different answers?}
+\bigclaim{An answer becoming correct does not establish a reliable perceptual fix.}
+We evaluate \textbf{Qwen adaptations} of PAI (image-attention amplification plus image-free guidance), VCD (clean/noisy-image contrast) and VTI (hidden-state steering), under shared greedy decoding.
+\par\vspace{4mm}
+\textbf{Three diagnostic benchmarks:} VisualPuzzles, Do-You-See-Me and MathVision, 300 questions each. GQA adds a separate 600-question accuracy check.
+\par\vspace{4mm}
+Our evidence goes beyond accuracy: \textbf{667 answer-flip pairs}, \textbf{1,066 distinct correct responses} checked for explanation soundness, and \textbf{222 questions with verified visual facts}.
+\begin{callout}
+\textbf{Read the method cards as behavior under these settings.} Subtype counts are exploratory; proposed mechanisms require ablations.
+\end{callout}
+\end{panel}
+\vspace{7mm}
+
+\begin{panel}[blue]{PAI: local answer gains, weaker evidence use}
+\bigclaim{More emphasis on the image is not always the right evidence policy.}
+\tagline{teal}{What appears to improve.} On VisualPuzzles, position/direction flips favor fixes (16 fixed / 3 broken), as do counting flips (9 / 1).
+\par\vspace{4mm}
+\tagline{red}{What the accuracy hides.} Correct answers rise \textbf{90 $\rightarrow$ 104}, while correct answers with sound explanations fall \textbf{16 $\rightarrow$ 10}. The apparent gain does not carry over to explanation soundness.
+\par\vspace{4mm}
+\tagline{red}{What breaks with supplied facts.} Among finished wrong responses, the judge labels failure to use or respect the facts in \textbf{77\% for PAI vs.\ 41\% for baseline}. On jointly wrong questions, the paired imbalance is \textbf{59 vs.\ 6} ($p\approx5\times10^{-12}$).
+\begin{callout}
+\textbf{Interpretation:} PAI can change spatial/counting answers while making the model less responsive to useful text evidence. The strongest finding is this evidence-use tradeoff, rather than a general perception improvement.
+\end{callout}
+\end{panel}
+\vspace{7mm}
+
+\begin{panel}[orange]{VCD: mixed changes, no robust reasoning gain}
+\tagline{teal}{What appears to improve.} MathVision accuracy rises \textbf{23.3\% $\rightarrow$ 27.0\%}; wrong responses shift from perception (165 $\rightarrow$ 146) toward reasoning (47 $\rightarrow$ 61).
+\par\vspace{4mm}
+\tagline{red}{What weakens that story.} The accuracy difference is not significant ($p=.21$); error-type shifts do not survive multiple-comparison correction. Shape/pattern flips favor fixes \textbf{33 / 23}, but become \textbf{4 / 4} when the correct side must be sound.
+\par\vspace{4mm}
+\textbf{Takeaway:} some changes are consistent with better visual input exposing downstream reasoning errors. This remains a hypothesis; VCD shows no consistent improvement across benchmarks or with supplied facts.
+\end{panel}
+\vspace{7mm}
+
+\begin{panel}{Why ``mostly perception errors'' is not enough}
+\bigclaim{The first visible failure can hide the next bottleneck.}
+About \textbf{80\% of wrong answers} are initially labeled perception errors, using the earliest decisive mistake in the written explanation.
+\par\vspace{4mm}
+With verified facts, just \textbf{20/653 distinct finished wrong responses} are still labeled perception. Most remaining failures involve \textbf{using the evidence or reasoning from it}.
+\par\vspace{4mm}
+\textbf{Implication:} reducing an early visual error need not produce a correct solution. A useful intervention must also preserve relevant evidence and support the steps that follow.
+\end{panel}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.488\linewidth}\vspace{0pt}
+
+\begin{panel}{Why accuracy alone gives the wrong impression}
+\includegraphics[width=\linewidth]{fig3_sound_vs_lucky.png}
+\vspace{3mm}
+\textbf{Dark bars: correct answer, correct stated facts and valid steps.} Light bars: correct answer despite a judged mistake in the explanation.
+\par\vspace{4mm}
+Only \textbf{123/667 answer-flip pairs} have a sound correct-side explanation. Thus a ``fix'' often changes the answer without establishing a sound solution.
+\par\vspace{3mm}
+{\smallfont ``Sound'' is a judge assessment of the written explanation. An unsound explanation does not prove the model internally guessed. Flip pairs can reuse the same response.}
+\end{panel}
+\vspace{7mm}
+
+\begin{panel}[blue]{The PAI stress test: supply the visual facts}
+\bigclaim{Even when the evidence is available, using it remains a bottleneck.}
+On 222 selected baseline perception failures (84 VisualPuzzles, 138 MathVision), we supply human-checked visual facts without answers or solution rules.
+\par\vspace{4mm}
+\begin{center}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & Baseline & PAI & VCD & VTI\\
+\midrule
+Correct with facts & \textbf{46} & 41 & 49 & 50\\
+\bottomrule
+\end{tabular}
+\end{center}
+No intervention clearly beats baseline with facts (paired $p\geq.60$). Baseline solves only \textbf{21\%}; supplying facts does not remove all obstacles.
+\begin{callout}
+\textbf{A concrete contradiction \textnormal{(MathVision 785)}}\\[2mm]
+\textbf{Given:} ``In A, the band forms two small loops at the top-left and top-right and a U-shape below, with two crossings.''\\[3mm]
+\textbf{PAI:} ``This figure appears to be a simple, continuous loop with no crossings.''
+\end{callout}
+PAI also repeats fewer supplied word 4-grams: \textbf{5\% vs.\ baseline's 27\%}. This supports reduced engagement with the text, but paraphrasing can also lower overlap.
+\par\vspace{4mm}
+\textbf{Possible mechanism:} amplifying image attention may reduce the influence of factual text; image-free guidance may also contribute. \textbf{Neither component has been isolated experimentally.}
+\end{panel}
+\vspace{7mm}
+
+\begin{panel}[teal]{VTI: omissions survive the soundness check}
+\tagline{red}{What breaks.} Across the three diagnostic benchmarks, missed-element flips are \textbf{5 fixed / 22 broken}; restricting to a sound correct side still gives \textbf{1 / 13}. This is a clearer behavioral clue than raw accuracy alone.
+\par\vspace{4mm}
+\textbf{Example:} on MathVision 2634, baseline lists five bars (6, 8, 4, 2, 5). VTI lists four, omitting E from the total, then misreads E. The existing judge rates baseline's explanation sound.
+\par\vspace{4mm}
+\textbf{Broader cost:} cut-off wrong responses total \textbf{40 $\rightarrow$ 73} across the three benchmarks. GQA accuracy falls \textbf{65.5\% $\rightarrow$ 57.5\%} (43 fixed / 91 broken; Holm-adjusted $p\approx.00049$ across 12 accuracy comparisons).
+\par\vspace{3mm}
+{\smallfont This is the repo's VTI adaptation: token pooling, calibration and strength differ from the original pipeline. The results do not establish that published VTI generally harms performance.}
+\end{panel}
+\end{minipage}
+
+\vspace{8mm}
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,left=12mm,right=12mm,top=7mm,bottom=7mm]
+{\fontsize{36}{44}\selectfont\bfseries\color{white}The lesson: evaluate what evidence a method preserves.}\par\vspace{3mm}
+{\fontsize{28}{36}\selectfont\color{white}PAI can trade useful text evidence for image emphasis. VCD's improvements are mixed. This VTI adaptation omits elements and loses reliable answers. Evaluate \textbf{fixes, breaks and explanation soundness} together.}
+\end{tcolorbox}
+\vspace{4mm}
+{\smallfont\color{muted}
+\textbf{Scope and limits.} One backbone; adapted implementations, without a Qwen accuracy sweep. Fifty human-labeled wrong responses checked the error judges; soundness and facts-aware judgments lack direct human validation. Facts were human checked (later-round overlap agreement: 80\%); they may be incomplete. The 222-question set was selected from baseline failures, so baseline's zero without facts is by construction; prompt changes may contribute to recovery. Subtype patterns and cases are exploratory. No causal ablation of PAI's components was run. GQA uses separately reviewed answer equivalence, without soundness labels.\par\vspace{3mm}
+\textbf{Code and evidence:} \url{https://github.com/wjustin784/mai-final} \hfill
+\textbf{Local sources:} results summary; partial observations; implementation audit.}
+\end{document}
