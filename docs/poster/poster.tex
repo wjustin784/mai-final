@@ -1,189 +1,160 @@
 % A0 portrait poster (841 x 1189 mm) for the MAI final project, Group 23.
+% Merges the insight-led layout of poster_insights.tex with the figures of the first draft.
 % Build: cd docs/poster && latexmk -pdf poster.tex   (figures come from ../figures, made by make_figures.py)
 \documentclass{article}
 \usepackage[paperwidth=841mm,paperheight=1189mm,margin=24mm]{geometry}
 \usepackage[T1]{fontenc}
-\usepackage{tgheros}
-\renewcommand{\familydefault}{\sfdefault}
-\usepackage{anyfontsize}
-\usepackage{graphicx}
-\usepackage{xcolor}
+\usepackage{tgheros,anyfontsize,graphicx}
 \usepackage[most]{tcolorbox}
-\usepackage{enumitem}
-\usepackage{array,booktabs,colortbl}
+\usepackage{array,booktabs,colortbl,amssymb,enumitem}
 \usepackage{qrcode}
-\usepackage{amssymb}
 \graphicspath{{../figures/}}
+\renewcommand{\familydefault}{\sfdefault}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
-
-\definecolor{orange}{HTML}{DF7A30}
 \definecolor{navy}{HTML}{18213A}
 \definecolor{ink}{HTML}{2D3748}
-\definecolor{accent}{HTML}{B4531A}
+\definecolor{orange}{HTML}{DF7A30}
 \definecolor{cream}{HTML}{F7F4EE}
-\definecolor{hl}{HTML}{FBE3D2}
-\definecolor{pai}{HTML}{257DE0}
-\definecolor{vti}{HTML}{00B894}
-
-\newcommand{\bodysize}{\fontsize{26}{33}\selectfont}
-\newcommand{\smallsize}{\fontsize{22}{28}\selectfont}
-\newcommand{\hi}[1]{\textbf{\color{accent}#1}}
-
-\newtcolorbox{pbox}[1]{enhanced, breakable=false, colback=white, colframe=orange, boxrule=2.5mm,
-  arc=4mm, left=11mm, right=11mm, top=6mm, bottom=6mm, toptitle=4mm, bottomtitle=4mm,
-  coltitle=white, colbacktitle=orange, fonttitle=\fontsize{40}{48}\selectfont\bfseries,
-  title={#1}, before upper={\bodysize\color{ink}}}
-\newtcolorbox{keybox}{enhanced, colback=hl, colframe=hl, arc=3mm, left=8mm, right=8mm, top=5mm, bottom=5mm,
-  before upper={\bodysize\color{navy}}}
-
-\setlist[itemize]{leftmargin=11mm, itemsep=3mm, topsep=4mm, label={\color{orange}$\blacktriangleright$}}
-\setlist[enumerate]{leftmargin=13mm, itemsep=3mm, topsep=4mm, label={\color{orange}\bfseries\arabic*.}}
-
+\definecolor{blue}{HTML}{257DE0}
+\definecolor{teal}{HTML}{087F72}
+\definecolor{red}{HTML}{B23D36}
+\definecolor{muted}{HTML}{596579}
+\newcommand{\bodyfont}{\fontsize{28}{35}\selectfont}
+\newcommand{\smallfont}{\fontsize{23}{30}\selectfont}
+\newcommand{\bigclaim}[1]{{\fontsize{34}{42}\selectfont\bfseries\color{navy}#1\par}\vspace{4mm}}
+\newcommand{\tagline}[2]{\textbf{\color{#1}#2}}
+\newcommand{\gap}{\par\vspace{4mm}}
+\newtcolorbox{panel}[2][navy]{enhanced,colback=white,colframe=#1,
+  boxrule=1mm,arc=3mm,left=9mm,right=9mm,top=6mm,bottom=6mm,
+  colbacktitle=#1,coltitle=white,fonttitle=\fontsize{38}{46}\selectfont\bfseries,
+  toptitle=4mm,bottomtitle=4mm,title={#2},before upper={\bodyfont\color{ink}\raggedright}}
+\newtcolorbox{callout}{colback=cream,colframe=cream,arc=2mm,
+  left=6mm,right=6mm,top=4mm,bottom=4mm,before upper={\bodyfont\color{navy}\raggedright}}
+\setlist[itemize]{leftmargin=10mm,itemsep=2mm,topsep=2mm,label={\color{orange}$\blacktriangleright$}}
 \begin{document}
 \color{ink}
 
 % ---------------------------------------------------------------- header
-\begin{tcolorbox}[enhanced, colback=orange, colframe=orange, arc=0mm, left=18mm, right=18mm, top=10mm, bottom=10mm]
-\begin{minipage}[c]{0.82\linewidth}
-{\fontsize{30}{36}\selectfont\bfseries\color{navy} MULTIMODAL AI \textbullet{} FINAL PROJECT \textbullet{} GROUP 23}\\[8mm]
-{\fontsize{80}{90}\selectfont\bfseries\color{navy} Diagnosing What Multimodal\\[2mm] Interventions Actually Improve}\\[10mm]
-{\fontsize{34}{42}\selectfont\color{navy} PAI, VCD and VTI on Qwen2.5-VL-7B: accuracy barely moves, most changes are luck,\\ and the real bottleneck is using the evidence.}\\[9mm]
-{\fontsize{30}{38}\selectfont\color{white}\bfseries Wu, Ting-Xuan \quad Chiu, Ting-Chieh \quad Ma, Ting-Xuan \quad Hsieh, Cheng-Po \qquad {\mdseries National Taiwan University}}
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=0mm,left=15mm,right=15mm,top=8mm,bottom=8mm]
+\begin{minipage}[c]{0.83\linewidth}
+{\fontsize{27}{34}\selectfont\bfseries\color{orange}MULTIMODAL AI \textbullet{} FINAL PROJECT \textbullet{} GROUP 23}\par\vspace{6mm}
+{\fontsize{72}{80}\selectfont\bfseries\color{white}What Do Visual Interventions Fix,\\and What Do They Break?}\par\vspace{6mm}
+{\fontsize{33}{42}\selectfont\color{white}PAI, VCD and VTI on Qwen2.5-VL-7B: accuracy barely moves, most ``fixes'' are not sound,\\PAI trusts its own view over the facts it is given, and VCD only reshuffles uncertain answers.}\par\vspace{6mm}
+{\fontsize{27}{34}\selectfont\color{white}\textbf{Wu, Ting-Xuan \quad Chiu, Ting-Chieh \quad Ma, Ting-Xuan \quad Hsieh, Cheng-Po} \qquad National Taiwan University}
 \end{minipage}\hfill
-\begin{minipage}[c]{0.15\linewidth}\centering
-\colorbox{white}{\qrcode[height=95mm]{https://github.com/wjustin784/mai-final}}\\[4mm]
-{\fontsize{22}{26}\selectfont\color{navy}\bfseries Code \& results}
+\begin{minipage}[c]{0.14\linewidth}\centering
+\colorbox{white}{\qrcode[height=80mm]{https://github.com/wjustin784/mai-final}}\par\vspace{3mm}
+{\fontsize{22}{26}\selectfont\bfseries\color{orange}Code \& results}
 \end{minipage}
 \end{tcolorbox}
+\vspace{6mm}
 
-\vspace{12mm}
-
-% ---------------------------------------------------------------- columns
+% ---------------------------------------------------------------- left column
 \begin{minipage}[t]{0.488\linewidth}\vspace{0pt}
-
-\begin{pbox}{1 \; Question}
-Inference-time interventions claim to make vision-language models \emph{look} at the image more.
-Accuracy alone cannot tell \emph{what} they change. We ask three questions:
-\begin{enumerate}
-\item \textbf{What does each method improve?}
-\item \textbf{Do the gains reach complex reasoning?}
-\item \textbf{Does a fix introduce new failures?}
-\end{enumerate}
-\end{pbox}
-
-\vspace{10mm}
-\begin{pbox}{2 \; Setup}
+\begin{panel}{The question: better evidence, or different answers?}
+\bigclaim{An answer that becomes correct is not yet a perceptual fix.}
 \begin{itemize}
-\item \textbf{Model:} Qwen2.5-VL-7B-Instruct, greedy, step-by-step prompt.
-\item \textbf{Benchmarks} (300 questions each): \textbf{VisualPuzzles} (visual reasoning),
-  \textbf{Do-You-See-Me} (pure perception), \textbf{MathVision} testmini (math with figures).
-\item \textbf{Methods} (authors' default settings):
-  \textbf{PAI} amplifies attention to image tokens; \textbf{VCD} contrasts with a noised image;
-  \textbf{VTI} steers hidden states toward the image.
+\item \textbf{Model:} Qwen2.5-VL-7B-Instruct, greedy decoding, step-by-step prompt.
+\item \textbf{Methods} (Qwen adaptations): \textbf{PAI} amplifies image attention plus image-free guidance; \textbf{VCD} contrasts clean vs.\ noised image; \textbf{VTI} steers hidden states.
+\item \textbf{Benchmarks}, 300 questions each: VisualPuzzles, Do-You-See-Me, MathVision. GQA (600) as an extra accuracy check.
+\item \textbf{Beyond accuracy:} every error classified (2,345), 667 answer flips compared, 1,066 right answers checked for soundness, 222 questions rerun with verified visual facts.
 \end{itemize}
-\end{pbox}
+\end{panel}
+\vspace{6mm}
 
-\vspace{10mm}
-\begin{pbox}{3 \; How we diagnose}
-\begin{enumerate}
-\item \textbf{Classify every error} by its earliest decisive mistake: perception, memory, evidence use,
-  integration or reasoning (2,345 wrong answers, Gemini Decision).
-\item \textbf{Compare flips:} same question, one run right and one wrong (667 pairs, Claude, blind to the method).
-\item \textbf{Sound or lucky?} Is a right answer backed by correct facts and valid steps? (1,066 right answers)
-\item \textbf{Oracle facts:} give the model human-verified visual facts and rerun (222 questions).
-\end{enumerate}
-\vspace{3mm}
-{\smallsize
+\begin{panel}{Accuracy barely moves}
+\includegraphics[width=\linewidth]{fig1_accuracy.png}\par\vspace{2mm}
+No method improves on all three benchmarks. The only significant change is a \textbf{\color{red}drop}: VTI on Do-You-See-Me ($-21$ questions, $p=.03$). On GQA, VTI falls \textbf{65.5\% $\rightarrow$ 57.5\%}.
+\end{panel}
+\vspace{6mm}
+
+\begin{panel}{Most ``fixes'' are not sound}
+\includegraphics[width=\linewidth]{fig3_sound_vs_lucky.png}\par\vspace{2mm}
+\textbf{Dark:} right answer \emph{and} correct facts and valid steps. \textbf{Light:} right answer despite a mistake in the explanation.
+\gap
+Only \textbf{123 of 667} answer flips have a sound correct side. A flip usually changes the answer, not the solution.
+\end{panel}
+\vspace{6mm}
+
+\begin{panel}{``Mostly misperception'' is not the whole story}
+Without help, about \textbf{80\%} of wrong answers first go wrong on a visual fact:\par\vspace{2mm}
+\includegraphics[width=\linewidth]{fig4_error_types.png}
+\end{panel}
+\vspace{6mm}
+
+\begin{panel}{Can we trust the AI judges?}
+{\smallfont
 \begin{tabular}{@{}l c c@{}}
 \toprule
-\textbf{Judge check} (50 human labels) & \textbf{Agreement} & \textbf{$\kappa$} \\
+\textbf{50 human-labelled errors} & \textbf{Agreement} & \textbf{$\kappa$} \\
 \midrule
 Human A vs.\ human B & 90\% & 0.68 \\
 Claude vs.\ A / B & 90\% / 98\% & 0.66 / 0.93 \\
 Gemini Decision vs.\ A / B & 88\% / 92\% & 0.52 / 0.68 \\
 \bottomrule
-\end{tabular}\\[3mm]
-Where both humans agree (45 answers): Claude 45/45, Decision 43/45.}
-\end{pbox}
+\end{tabular}}
 
-\vspace{10mm}
-\begin{pbox}{4 \; Accuracy barely moves}
-\includegraphics[width=\linewidth]{fig1_accuracy.png}\\[2mm]
-No method improves on all three benchmarks. The only significant change is a \hi{drop}:
-VTI on Do-You-See-Me, $-21$ questions ($p=0.03$, McNemar).
-\end{pbox}
-
-\vspace{10mm}
-\begin{pbox}{5 \; Most errors are misperception}
-\includegraphics[width=\linewidth]{fig4_error_types.png}\\[2mm]
-About \hi{80\%} of wrong answers go wrong the first time a visual fact is stated.
-Each method fixes 20--40 perception errors and creates about as many new ones.
-\end{pbox}
-
-\vspace{7mm}
-{\smallsize\textbf{Limitations.} Default hyperparameters (tuned for LLaVA); one backbone; labels come from the
-written reasoning, not internals; AI judges were checked on 50 human labels; the facts-aware judging was not
-human-checked.}
-
+\end{panel}
 \end{minipage}\hfill
+% ---------------------------------------------------------------- right column
 \begin{minipage}[t]{0.488\linewidth}\vspace{0pt}
-
-\begin{pbox}{6 \; Most fixes and breaks are luck}
-{\centering\includegraphics[width=\linewidth]{fig2_flips.png}\par}\\[2mm]
-Only \hi{123 of 667} flips (18\%) are \emph{sound}: right with correct facts and valid steps.
-The rest are guesses that happened to land.\\[4mm]
-{\smallsize
-\begin{tabular}{@{}l c c c@{}}
+\begin{panel}{Give it the facts: still mostly wrong}
+We give the model \textbf{human-checked visual facts} (no answers, no rules) on 222 baseline failures:
+\begin{center}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}lrrrr@{}}
 \toprule
-\textbf{Sound answers gained / lost} & \textbf{VisualPuzzles} & \textbf{Do-You-See-Me} & \textbf{MathVision} \\
+& Baseline & PAI & VCD & VTI\\
 \midrule
-PAI & +4 / $-$10 & +18 / $-$32 & +3 / $-$8 \\
-VCD & +3 / $-$7 & +21 / $-$16 & +5 / $-$5 \\
-VTI & +1 / $-$9 \;\;($p$=.02) & \cellcolor{hl}\textbf{+6 / $-$37} ($p$=2e-6) & +7 / $-$13 \\
+Right with facts (of 222) & \textbf{46} & 41 & 49 & 50\\
 \bottomrule
-\end{tabular}\\[2mm]
-All 1,066 right answers judged sound or lucky (Gemini Decision); McNemar against the baseline.}
-\end{pbox}
+\end{tabular}
+\end{center}
+Only \textbf{20 of 653} remaining errors are misperception; the rest are failures to \textbf{use} the evidence or reason from it. No method beats the baseline with facts (all $p\geq.60$).
+\end{panel}
+\vspace{6mm}
 
-\vspace{10mm}
-\begin{pbox}{7 \; Oracle test: tell the model what it should see}
-Claude drafts the visual facts of baseline-wrong questions (no answer, no rule); two of us check them
-against the image. \textbf{222 questions} kept.\par\vspace{4mm}
-\begin{minipage}[c]{0.54\linewidth}
-\includegraphics[width=\linewidth]{fig5_facts.png}
-\end{minipage}\hfill
-\begin{minipage}[c]{0.43\linewidth}
-With the facts the baseline gets only \hi{46/222} right: seeing is not the only bottleneck.\\[5mm]
-The methods with facts are \hi{no better} than the baseline with facts
-(fixed/broken 27/32, 25/22, 25/21; all $p\ge0.6$).
-\end{minipage}\\[6mm]
-{\centering\includegraphics[width=\linewidth]{fig6_facts_use.png}\par}\\[2mm]
-Only 20 of 653 errors are still misperception. \hi{PAI ignores the facts}: where both are wrong it does so on
-59 questions and the baseline on 6 ($p=5\times10^{-12}$); it repeats 5\% of the facts, the baseline 27\%.
+\begin{panel}[blue]{PAI: describes the image on its own terms}
+\bigclaim{It trusts its own reading of the image over text that describes it.}
+\tagline{teal}{Looks better.} VisualPuzzles spatial questions: 19 fixed / 6 broken; right answers \textbf{90 $\rightarrow$ 104}, but sound ones \emph{fall} \textbf{16 $\rightarrow$ 10}.
+\gap
+\tagline{red}{Drops the facts it is given.} Ignores or contradicts them in \textbf{77\%} of its errors (baseline 41\%). Reuses \textbf{38\%} of the facts' words vs.\ 57\% ($p=2\times10^{-20}$), yet the question's words as often as baseline (55\% vs.\ 56\%).
+\par\vspace{3mm}
+\includegraphics[width=\linewidth]{fig6_facts_use.png}\par\vspace{2mm}
+\tagline{red}{Lists the whole scene, breaks filtered counting.} Names more shapes, colours and positions on all three benchmarks ($p<.02$). ``Count shapes of a colour'': \textbf{1 fixed / 10 broken}; concentric shapes: \textbf{2 / 11}; when it breaks a count, it overcounts \textbf{32 vs.\ 11} times.
+\begin{callout}
+\textbf{Do-You-See-Me 1116}, ``count the blue triangles'' (answer 1). PAI lists every shape, then: ``a red isosceles triangle (cross shape, but \emph{we consider it a triangle for the count})'' $\rightarrow$ \textbf{2}.
+\end{callout}
 \vspace{2mm}
-\begin{keybox}
-Given: ``In A \dots\ with two crossings.'' \quad PAI: ``Figure A \dots\ a simple, continuous loop with no crossings.''
-\end{keybox}
-\end{pbox}
+{\smallfont\textbf{Possible mechanism:} boosting image attention at every token keeps the model describing the image and mixes attributes across objects. Not yet isolated (attention-only vs.\ guidance-only ablation).}
+\end{panel}
+\vspace{6mm}
 
-\vspace{7mm}
-\begin{tcolorbox}[enhanced, colback=navy, colframe=navy, arc=4mm, left=12mm, right=12mm, top=9mm, bottom=9mm,
-  coltitle=navy, colbacktitle=orange, fonttitle=\fontsize{40}{48}\selectfont\bfseries,
-  title={8 \; Answers}, toptitle=5mm, bottomtitle=5mm]
-\bodysize\color{white}
-\begin{enumerate}[label={\color{orange}\bfseries Q\arabic*}, leftmargin=20mm]
-\item \textbf{Very little that is real.} PAI fixes some position and counting mistakes on puzzles, mostly by luck;
-  VCD breaks even; VTI loses sound answers.
-\item \textbf{No.} With verified facts the methods do no better, and PAI even ignores the facts it is given.
-\item \textbf{Yes.} Every method breaks about as many questions as it fixes.
-\end{enumerate}
-\vspace{3mm}
-{\fontsize{32}{40}\selectfont\bfseries\color{orange} The interventions change how the model looks, not how it uses what it sees.}
+\begin{panel}[orange]{VCD: reshuffles uncertain answers}
+\bigclaim{It acts only where the noised image changes the evidence.}
+\tagline{teal}{Breaks the fragile, spares the sound.} It breaks \textbf{20\%} of baseline's sound right answers vs.\ \textbf{47\%} of its lucky ones ($p=3\times10^{-5}$), and departs from the baseline text later (median 20 words in, vs.\ 4--7 for PAI).
+\gap
+\tagline{teal}{Acts more on photos.} On VisualPuzzles photo puzzles it departs after 10 words vs.\ 20 on diagrams; on GQA it hedges less (``appears'', ``unclear'').
+\gap
+\tagline{red}{But no robust gain.} MathVision $+3.7$ points is not significant ($p=.21$); no gain with facts. Clean diagrams survive the noise, so the problem VCD targets is mostly absent here.
+\end{panel}
+\vspace{6mm}
+
+\begin{panel}[teal]{VTI (our adaptation): drops elements}
+Missed-element flips \textbf{5 fixed / 22 broken} (sound side: 1 / 13); sound answers on Do-You-See-Me \textbf{+6 / $-$37}; truncated answers \textbf{40 $\rightarrow$ 73}; GQA 65.5\% $\rightarrow$ 57.5\%.
+\gap
+{\smallfont Our calibration and pooling differ from the original pipeline, so this does not show that VTI in general hurts.}
+\end{panel}
+\vspace{6mm}
+
+\begin{tcolorbox}[colback=navy,colframe=navy,arc=3mm,left=10mm,right=10mm,top=8mm,bottom=8mm]
+{\fontsize{34}{42}\selectfont\bfseries\color{orange}The lesson: evaluate what evidence a method preserves.}\par\vspace{4mm}
+{\bodyfont\color{white}Accuracy hides that each method breaks about as many questions as it fixes. Judge interventions by \textbf{fixes, breaks and explanation soundness} together, and check whether they still use evidence they are given.}
 \end{tcolorbox}
-
-
-
 \end{minipage}
 
+\vspace{5mm}
+{\fontsize{20}{25}\selectfont\color{muted}
+\textbf{Scope and limits.} One backbone; adapted implementations with default hyperparameters (no Qwen sweep). Judges were checked on 50 human-labelled wrong answers; soundness and facts-aware judgments were not human-validated. Facts were checked by two of us (80\% agreement on the shared set) and may be incomplete; the 222 questions are baseline failures, so baseline's zero without facts is by construction. Subtype patterns are exploratory and uncorrected for multiple comparisons; no causal ablation of PAI's components.}
 \end{document}

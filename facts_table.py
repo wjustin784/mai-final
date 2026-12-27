@@ -33,6 +33,27 @@ def fact_overlap(facts, response, n=4):
     return len(given & grams(response)) / max(1, len(given))
 
 
+# Same word lists as scripts/method_analysis/facts2.py, so the poster figure matches docs/NEW_FINDINGS.md.
+STOP = set("""the a an of in to is are there how many what which and or with that this it its be as at by for from on
+each one two three four five six seven eight nine ten other has have shows show figure image left right top bottom side
+front back same than into its they them their these those both all any some not no only also very can there's
+labelled labeled""".split())
+
+
+def content_words(text):
+    words = re.findall(r"[a-z]+|\d+(?:\.\d+)?", text.lower())
+    return {w for w in words if (w not in STOP and len(w) > 2) or w.isdigit()}
+
+
+def word_reuse(facts, question, response):
+    """Share of the facts' content words (those not already in the question) that the response uses, and, as a
+    control for writing style, the share of the question's content words it uses. None when there are no such words."""
+    used = set(re.findall(r"[a-z]+|\d+(?:\.\d+)?", response.lower()))
+    q = content_words(question)
+    f = content_words(' '.join(facts)) - q
+    return (len(f & used) / len(f) if f else None), len(q & used) / max(1, len(q))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--facts', default=os.path.join(ROOT, 'facts', 'facts_all.json'))

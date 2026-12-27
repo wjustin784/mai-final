@@ -181,18 +181,23 @@ def facts():
 
 
 def facts_use():
-    """Left: how the wrong answers with facts go wrong. Right: how much of the facts each response repeats."""
-    from facts_table import fact_overlap
+    """Left: how the wrong answers with facts go wrong. Right: how many of the facts' words each response uses,
+    next to the question's words as a control for writing style."""
+    from facts_table import word_reuse
     with open(os.path.join(ROOT, 'facts', 'facts_all.json')) as f:
         given = json.load(f)
     judged = load_judgments(os.path.join(ROOT, 'errors', 'gemini-decision-2-facts-aware'))
     cats = {t: Counter() for t in RUNS}
     share = {t: [] for t in RUNS}
+    qshare = {t: [] for t in RUNS}
     for ds in ['visualpuzzles', 'mathvision']:
         runs = load_runs(os.path.join(ROOT, 'results_facts_all'), ds)
         for t in RUNS:
             for q, r in runs[t].items():
-                share[t].append(fact_overlap(given[q], r['response']))
+                f, qw = word_reuse(given[q], r['question'], r['response'])
+                if f is not None:
+                    share[t].append(f)
+                qshare[t].append(qw)
                 if not r['correct'] and not r['truncated']:
                     c = judged[error_key(r)]['primary']
                     cats[t][c if c in ('evidence_utilization', 'reasoning') else 'other'] += 1
@@ -216,13 +221,19 @@ def facts_use():
     left.legend(handles=[Patch(color=c, label=l) for _, l, c in groups], loc='upper center',
                 bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=11)
     means = [100 * sum(share[t]) / len(share[t]) for t in RUNS]
-    for i, (t, m) in enumerate(zip(RUNS, means)):
-        bar(right, i, m, COLOR[t], width=0.6)
-        right.text(i, m + 0.8, f'{m:.0f}%', ha='center', fontsize=12, fontweight='bold')
+    qmeans = [100 * sum(qshare[t]) / len(qshare[t]) for t in RUNS]
+    for i, (t, m, qm) in enumerate(zip(RUNS, means, qmeans)):
+        bar(right, i - 0.18, m, COLOR[t], width=0.34)
+        bar(right, i + 0.18, qm, '#d5d5d5', width=0.34)
+        right.text(i - 0.18, m + 1.5, f'{m:.0f}', ha='center', fontsize=12, fontweight='bold')
+        right.text(i + 0.18, qm + 1.5, f'{qm:.0f}', ha='center', fontsize=11, color=INK2)
     right.set_xticks(range(4), [NAMES[t] for t in RUNS])
-    right.set_ylim(0, max(means) * 1.3)
-    right.set_ylabel('Given facts repeated (%)')
-    right.set_title('Facts repeated in the answer', loc='left')
+    right.set_ylim(0, 80)
+    right.set_ylabel('Words reused in the answer (%)')
+    right.set_title('Uses the facts\' words?', loc='left')
+    right.legend(handles=[Patch(color='#555555', label='Fact words (coloured)'),
+                          Patch(color='#d5d5d5', label='Question words (control)')],
+                 loc='upper center', bbox_to_anchor=(0.5, -0.1), ncol=1, fontsize=11)
     save(fig, 'fig6_facts_use.png')
 
 
