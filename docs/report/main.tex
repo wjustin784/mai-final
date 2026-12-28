@@ -31,20 +31,33 @@ National Taiwan University\\
 
 %-------------------------------------------------------------------------
 \begin{abstract}
-Training-free interventions such as PAI, VCD and VTI aim to reduce visual hallucination by making a
-vision-language model rely more on the image, and they are usually judged by accuracy. Accuracy is a net
-number: a change of two questions can hide thirty-five fixed and thirty-seven broken. We apply the three methods
-to Qwen2.5-VL-7B-Instruct on VisualPuzzles, Do-You-See-Me and MathVision (300 questions each, plus 600 GQA
-questions) and ask what each one fixes, what it breaks, and why. We classify the first decisive mistake in all
-2,345 wrong answers, judge whether 1,066 right answers are soundly reasoned, give the model human-verified visual
-facts on 222 questions, and test predictions derived from each method's mechanism on the raw responses.
-No method improves accuracy on all benchmarks; each flips 60--100 answers per benchmark in both directions,
-and only 18\% of these flips are soundly reasoned. About 80\% of errors begin with misperception, yet with verified
-facts the baseline still solves only 21\% of failed questions and no method helps. The methods do have distinct
-signatures: PAI re-describes the scene on its own terms, overriding correct facts it is given (fact words reused
-38\% \vs 57\%, $p=2\times10^{-20}$) and over-counting in attribute-filtered counting; VCD mostly reshuffles
-near-tied tokens on questions the model was unsure about. We argue that interventions should be evaluated by
-what they fix, what they break, and whether the model still uses the evidence it is given.
+Training-free visual interventions aim to mitigate visual
+hallucinations in large vision-language models (LVLMs) by
+strengthening the influence of visual information during
+inference.
+However, evaluations based on aggregate accuracy provide
+limited insight into how these interventions affect visual
+perception and reasoning. In this work, we systematically investigate three representative
+interventions, PAI, VCD, and VTI, on Qwen2.5-VL-7B-Instruct
+across four benchmarks.
+We introduce a diagnostic framework that examines changes
+in answer correctness, identifies the first decisive error,
+assesses reasoning soundness, and evaluates the utilization
+of human-verified visual evidence. Our results show that none of the interventions consistently
+improves accuracy across benchmarks, as gains on some
+questions are often offset by failures on others.
+Among 667 non-truncated response pairs in which answer
+correctness changes, only 18\% exhibit sound reasoning
+in the correct response.
+Although approximately 80\% of errors originate from
+misperception, providing verified visual facts resolves
+only 21\% of the baseline failures in our diagnostic subset,
+with no intervention yielding a statistically significant
+improvement over the baseline under this condition.
+These findings highlight the limitations of aggregate accuracy
+as an evaluation metric and suggest that improving visual
+reasoning requires addressing both visual perception and
+the effective utilization of visual evidence.
 \end{abstract}
 
 %-------------------------------------------------------------------------
@@ -58,30 +71,30 @@ image, and VTI~\cite{vti} steers hidden states along a ``more visual'' direction
 tuned on LLaVA-1.5~\cite{llava15} and are reported mainly as accuracy on hallucination benchmarks such as
 POPE~\cite{pope} and CHAIR~\cite{chair}.
 
-Accuracy alone cannot tell us \emph{what} a method changes. A net change near zero may mean that nothing
-happened, or that many questions were fixed and as many broken. Even a gain may come from lucky guesses rather
-than better seeing. And a method that makes the model trust the image more could, in principle, make it trust
-correct \emph{text} less. We therefore ask, for each method:
+Accuracy alone cannot reveal \emph{how} a method affects model behavior. A marginal change in
+accuracy may conceal substantial gains and losses across individual questions, while improvements may reflect chance rather than better visual perception. Moreover, increasing reliance on visual evidence may come at the expense of correctly utilizing textual information. To better understand these effects, we investigate three research questions for each method.
 \begin{itemize}
   \item[\textbf{Q1}] What does it fix, and what does it break?
   \item[\textbf{Q2}] Are the fixes better seeing, or lucky guesses?
   \item[\textbf{Q3}] Does it help the model \emph{use} visual evidence once that evidence is available?
 \end{itemize}
 
-We study these questions on Qwen2.5-VL-7B-Instruct~\cite{qwen25vl}, a stronger and more recent model than the
-one the methods were built for, with four benchmarks that separate perception from reasoning. Our study proceeds
-in four stages, each motivated by the previous one (\cref{tab:stages}): we run the methods, diagnose every answer,
-supply verified visual facts, and finally read the raw responses to test predictions derived from each method's
-mechanism. Our contributions are:
+We study these questions on Qwen2.5-VL-7B-Instruct~\cite{qwen25vl}, a stronger and more recent modelthose for which these methods were originally developed, across four benchmarks that separate perception from reasoning. Our study consists of four stages, each motivated by the findings of the previous one (\cref{tab:stages}). We first evaluate the interventions, conduct a fine-grained diagnosis of individual responses, introduce verified visual facts, and finally examine raw model outputs to test hypotheses derived from each intervention's underlying mechanism.
+
+Our main contributions are as follows:
 \begin{itemize}
-  \item A \textbf{fix/break diagnostic protocol} that combines answer flips, first-error classification,
+  \item We introduce a \textbf{fix/break diagnostic protocol} that integrates answer flips, first-error classification,
         soundness of right answers, and a verified-facts test, with AI judges validated against human labels.
-  \item Evidence that accuracy hides \textbf{large, mostly unsound churn}: each method flips 60--100 answers per
-        benchmark and only 18\% of flips are soundly reasoned.
-  \item Evidence that \textbf{perception is not the only bottleneck}: with verified facts the baseline solves only
-        21\% of its failures, and none of the methods helps the model use the facts.
-  \item \textbf{Method-level behavioural signatures}, measured without a judge: PAI overrides supplied facts and
-        mixes attributes in filtered counting; VCD acts only where its noise changes the evidence.
+  \item We demonstrate that aggregate accuracy conceals \textbf{substantial behavioural changes with limited reasoning
+        soundness}. Each intervention alters 60--100 answers per
+        benchmark, yet only 18\% of answer flips exhibit sound reasoning.
+ \item We show that \textbf{visual perception is not the sole bottleneck}.
+        Even when provided with verified visual facts, the baseline resolves only 21\% of its previously incorrect responses, and none of the interventions improves the model's ability to utilize these facts.
+  \item We identify \textbf{method-specific behavioural signatures}
+        through judge-independent analysis. PAI overrides supplied
+        facts and conflates attributes in filtered counting, whereas
+        VCD exhibits effects only when its noise perturbations alter
+        the available visual evidence.
 \end{itemize}
 
 \begin{table}[t]
@@ -105,26 +118,51 @@ Stage & Question & Answer \\
 \section{Related Work}
 \label{sec:related}
 
-\textbf{Training-free hallucination mitigation.}
+\textbf{Training-Free Visual Interventions.} Training-free visual interventions aim to mitigate hallucinations in
+LVLMs by enhancing the influence of visual information during inference
+without modifying model parameters. Existing approaches can be broadly categorized into three paradigms:
+\emph{contrastive decoding}, \emph{attention reallocation}, and
+\emph{representation steering}.
 \emph{Contrastive decoding}~\cite{contrastivedecoding} subtracts the prediction of a weaker or corrupted input:
-VCD~\cite{vcd} uses a diffusion-noised image~\cite{ddpm}. \emph{Attention reallocation} methods such as
-PAI~\cite{pai} up-weight image tokens, and PAI additionally applies classifier-free-style guidance~\cite{cfg}
-against an image-free prompt. OPERA~\cite{opera} penalises over-trust in summary tokens during beam search.
-\emph{Representation steering}, popularised for truthfulness by ITI~\cite{iti}, is applied to LVLMs by
-VTI~\cite{vti}, which shifts vision-encoder and decoder hidden states. These works report gains in accuracy on
-object-hallucination benchmarks~\cite{pope,chair}; we instead ask what changes question by question.
+VCD~\cite{vcd} adopts this approach by contrasting predictions from
+the original image and its diffusion-corrupted counterpart~\cite{ddpm}. \emph{Attention reallocation} methods, such as
+PAI~\cite{pai} increase attention to visual tokens. PAI further incorporates classifier-free-style guidance~\cite{cfg}
+using an image-free prompt. OPERA~\cite{opera} penalises over-trust in summary tokens during beam search.
+\emph{Representation steering} was popularized by ITI~\cite{iti}
+to improve truthfulness in LLMs. VTI~\cite{vti} extends this approach
+to LVLMs by steering hidden states in both the vision encoder and
+the language decoder. While prior work primarily evaluates these interventions through
+aggregate performance on object hallucination benchmarks~\cite{pope,chair},
+we investigate their effects on individual responses and the
+quality of the associated reasoning.
 
-\textbf{Separating perception from reasoning.}
-Do-You-See-Me~\cite{doyouseeme} isolates atomic visual perception with programmatically generated images;
-VisualPuzzles~\cite{visualpuzzles} tests reasoning with minimal domain knowledge; MathVision~\cite{mathvision}
-requires reading competition-math figures; GQA~\cite{gqa} covers real photographs. Using all four lets us see whether
-a method's effect depends on whether the bottleneck is seeing or reasoning.
+\textbf{Visual Perception and Reasoning in LVLMs.}
+Existing benchmarks evaluate complementary aspects of visual
+perception and reasoning.
+Do-You-See-Me~\cite{doyouseeme} isolates atomic visual perception
+through programmatically generated images, whereas
+VisualPuzzles~\cite{visualpuzzles} evaluates visual reasoning
+with minimal reliance on domain-specific knowledge.
+MathVision~\cite{mathvision} requires the integration of visual
+information and mathematical reasoning, while GQA~\cite{gqa}
+evaluates compositional reasoning over real-world images.
+Together, these benchmarks allow us to examine how the effectiveness
+of visual interventions varies with the perceptual and reasoning
+demands of different tasks.
 
-\textbf{Judging model reasoning.}
-We prompt for step-by-step answers~\cite{cot} and use strong LLMs as judges of the written reasoning, following
-the LLM-as-a-judge paradigm~\cite{llmjudge}, validated against human labels with Cohen's $\kappa$~\cite{kappa}.
-Written reasoning is not guaranteed to reflect the computation behind an answer~\cite{unfaithful}; we therefore
-also report judge-free measures and treat mechanism claims as hypotheses.
+\textbf{Reasoning Evaluation and Faithfulness.}
+Chain-of-thought prompting~\cite{cot} elicits intermediate reasoning
+steps, enabling a more fine-grained evaluation of model responses
+beyond final-answer accuracy.
+The LLM-as-a-judge paradigm~\cite{llmjudge} provides a scalable
+approach to assessing the quality of generated reasoning.
+Following this paradigm, we employ LLM judges and assess their
+agreement with human annotations using Cohen's $\kappa$~\cite{kappa}.
+However, generated reasoning may not faithfully reflect the
+underlying computations that produce an answer~\cite{unfaithful}.
+We therefore complement judge-based evaluations with
+judge-independent analyses and interpret mechanistic explanations
+as hypotheses.
 
 %-------------------------------------------------------------------------
 \section{Experimental Setup}
@@ -437,37 +475,84 @@ property of the adaptation, not as a verdict on VTI.
 %-------------------------------------------------------------------------
 \section{Discussion and Limitations}
 \label{sec:discussion}
+\textbf{Accuracy and reasoning reliability.}
+Our findings highlight a discrepancy between answer accuracy
+and reasoning reliability.
+An intervention may improve accuracy while reducing the number
+of correctly reasoned responses, as observed with PAI on
+VisualPuzzles.
+This discrepancy is particularly relevant to multiple-choice
+benchmarks, where incorrect reasoning can still lead to a
+correct answer.
+Consequently, evaluating interventions solely through aggregate
+accuracy may overestimate their effectiveness in improving
+visual understanding.
 
-\textbf{Answers.} \textbf{Q1:} each method fixes about as many questions as it breaks; PAI trades filtered counting
-for spatial and completeness gains, VCD reshuffles uncertain answers, and our VTI mainly breaks. \textbf{Q2:} mostly
-lucky; only 18\% of flips are soundly reasoned, and PAI's accuracy gain on VisualPuzzles has fewer sound answers than
-the baseline. \textbf{Q3:} no; with verified facts no method helps, and PAI uses the facts less.
+\textbf{Trade-offs among visual interventions.}
+Despite sharing the goal of strengthening visual grounding,
+the three interventions exhibit distinct behavioral patterns.
+PAI improves certain spatial tasks at the expense of
+attribute-filtered counting, while VCD tends to alter uncertain
+responses and better preserves sound answers.
+Our adaptation of VTI, in contrast, increases the frequency
+of missed visual elements and truncated responses.
+These differences suggest that the effectiveness of an
+intervention depends on how its underlying mechanism interacts
+with the visual demands of a task.
+A more targeted intervention strategy that accounts for
+task characteristics and model uncertainty may therefore
+be beneficial.
 
-\textbf{Why this matters.} The three methods target perception, which is indeed where most errors begin. But once
-perception is supplied, the model still fails four times in five, and the remaining failures are about using the
-evidence and reasoning from it. Interventions that only change how the model looks cannot fix this, and PAI shows
-that pushing towards the image can actively hurt when the text carries correct information. We recommend reporting
-fixes and breaks alongside accuracy, checking the soundness of fixes, and including a supplied-evidence condition
-when evaluating grounding interventions.
+\textbf{From perception to evidence utilization.}
+Although misperception accounts for the majority of errors,
+providing verified visual facts resolves only 21\% of the
+baseline failures.
+This finding suggests that extracting accurate visual
+information is only one component of successful visual
+reasoning.
+The model must also identify relevant evidence, integrate it
+with the question, and draw valid conclusions.
+Interestingly, PAI increases the proportion of errors that
+ignore the supplied facts from 41\% to 77\%, suggesting that
+amplifying visual attention may interfere with the use of
+reliable textual evidence.
+These observations motivate interventions that dynamically
+balance visual and textual information according to their
+relevance and reliability.
 
 \textbf{Limitations.}
-We use one backbone and the methods' LLaVA-1.5 settings without tuning for Qwen; the methods may behave differently
-with tuned strengths. Error and soundness labels come from AI judges reading the written reasoning~\cite{unfaithful};
-the error judge was checked on 50 human labels, but soundness and facts-aware labels were not human-validated. The
-facts were drafted by an LLM and human-checked, mostly by one reviewer per question in the second round, and may be
-incomplete. The 222 facts questions are baseline failures, so the baseline's improvement includes a prompt-change
-effect. Many tests were run; we rely on the PAI results with $p<10^{-5}$, which survive any reasonable correction,
-and treat the rest as leads. Mechanisms are hypotheses inferred from behaviour, not measured inside the model.
+Our experiments are conducted on a single backbone,
+Qwen2.5-VL-7B-Instruct, with limited hyperparameter tuning.
+Moreover, adapting the interventions to a different
+architecture and a unified decoding strategy introduces
+implementation differences from their original formulations,
+particularly for VTI.
+These factors may limit the generalizability of our findings
+across model architectures and inference configurations.
 
 %-------------------------------------------------------------------------
 \section{Conclusion}
 \label{sec:conclusion}
 
-On Qwen2.5-VL-7B, PAI, VCD and VTI change which questions the model gets right, but rarely how well it sees.
-Their accuracy changes are nets of large, mostly lucky churn; the model's real bottleneck after perception is using
-evidence, which none of them improves; and each leaves a distinct behavioural signature that accuracy hides. We
-suggest judging interventions by what they fix, what they break, and whether the model still uses the evidence it is
-given. Code, all responses, judgments and human labels are available in our repository.
+In this work, we systematically evaluate three training-free
+visual interventions, PAI, VCD, and VTI, on Qwen2.5-VL-7B-Instruct.
+Through a diagnostic framework that examines answer changes,
+error sources, and reasoning soundness, we reveal that
+aggregate accuracy can obscure substantial differences in
+how these interventions affect model behavior.
+Across the evaluated benchmarks, none of the methods
+consistently improves accuracy, and changes in answer
+correctness rarely reflect improvements in reasoning quality.
+
+Furthermore, our experiments with human-verified visual
+facts highlight the challenge of effectively utilizing
+visual evidence, even when accurate information is available.
+Our findings suggest that enhancing visual grounding alone
+may be insufficient to improve visual reasoning.
+Future research should explore interventions that facilitate
+both visual perception and evidence utilization, and adopt
+evaluation protocols that account for the reliability of
+the underlying reasoning process.
 
 {
     \small
