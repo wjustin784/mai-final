@@ -50,7 +50,10 @@ def make_forward(state, original):
         s = torch.where(img[:, None, None], s + state['alpha'] * s.abs(), s)
         if mask is not None:
             s = s + mask[:, :, -1:]
-        last = torch.matmul(s.softmax(-1).to(v.dtype), v)
+        weights = s.softmax(-1)
+        if state.get('record') is not None:   # attention logging, used by probe.py only
+            state['record'](self.layer_idx, weights[:, :, 0])
+        last = torch.matmul(weights.to(v.dtype), v)
 
         if q_len > 1:   # prefill: every earlier position is unmodified
             rest = F.scaled_dot_product_attention(

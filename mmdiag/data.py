@@ -145,12 +145,44 @@ def load_gqa():
     return question_items()
 
 
+@register('scenes_none')
+def load_scenes_none():
+    from .probe_data import scene_items
+    return scene_items('none')
+
+
+@register('scenes_correct')
+def load_scenes_correct():
+    from .probe_data import scene_items
+    return scene_items('correct')
+
+
+@register('scenes_wrong')
+def load_scenes_wrong():
+    from .probe_data import scene_items
+    return scene_items('wrong')
+
+
+@register('vlmbias')
+def load_vlmbias():
+    from .probe_data import vlmbias_items
+    return vlmbias_items()
+
+
+@register('vlmbias_original')
+def load_vlmbias_original():
+    from .probe_data import vlmbias_items
+    return vlmbias_items(original=True)
+
+
 def load_items(name, limit=None, seed=42):
     items = subsample(DATASETS[name](), limit, seed)
     # Keep each ZIP open once, and decode only the selected images.
     with ExitStack() as stack:
         archives = {}
         for it in items:
+            if isinstance(it.image, bytes):   # encoded image, decoded only if selected
+                it.image = to_image({'bytes': it.image})
             if not isinstance(it.image, ImageFile):
                 continue
             ref = it.image
