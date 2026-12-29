@@ -21,5 +21,9 @@ class Intervention:
     def combine(self, logits, contrast_logits):
         raise NotImplementedError
 
+    def choose(self, logits):
+        """Last step before the argmax; only the random control changes it."""
+        return logits
+
     def remove(self):
         """Undo all model modifications."""

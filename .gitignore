@@ -15,3 +15,4 @@ facts/pending_batches.json
 /gqa_results.tar.gz
 /docs/report_next_steps.md
 /runs_probe_quick/
+/runs_boundary_quick/

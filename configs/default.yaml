@@ -27,6 +27,11 @@ vcd:
   beta: 0.1
   noise_step: 500
 
+sample:                  # control, not a method: random choice among the plausible tokens
+  temperature: 1.0
+  beta: 0.1              # same cutoff as pai and vcd
+  draw: 1                # which random draw
+
 vti:
   alpha_image: 0.9
   alpha_text: 0.4        # authors use 0.9, which destroys Qwen output (see README)
