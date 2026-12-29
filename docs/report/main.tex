@@ -75,26 +75,35 @@ Accuracy alone cannot reveal \emph{how} a method affects model behavior. A margi
 accuracy may conceal substantial gains and losses across individual questions, while improvements may reflect chance rather than better visual perception. Moreover, increasing reliance on visual evidence may come at the expense of correctly utilizing textual information. To better understand these effects, we investigate three research questions for each method.
 \begin{itemize}
   \item[\textbf{Q1}] What does it fix, and what does it break?
-  \item[\textbf{Q2}] Are the fixes better seeing, or lucky guesses?
-  \item[\textbf{Q3}] Does it help the model \emph{use} visual evidence once that evidence is available?
+  \item[\textbf{Q2}] To what extent do these fixes reflect sound
+    visual reasoning?
+  \item[\textbf{Q3}] Do these interventions improve the utilization of
+    explicitly provided visual evidence?
 \end{itemize}
 
-We study these questions on Qwen2.5-VL-7B-Instruct~\cite{qwen25vl}, a stronger and more recent modelthose for which these methods were originally developed, across four benchmarks that separate perception from reasoning. Our study consists of four stages, each motivated by the findings of the previous one (\cref{tab:stages}). We first evaluate the interventions, conduct a fine-grained diagnosis of individual responses, introduce verified visual facts, and finally examine raw model outputs to test hypotheses derived from each intervention's underlying mechanism.
+We study these questions on Qwen2.5-VL-7B-Instruct~\cite{qwen25vl}, a stronger and more recent model for which these methods were originally developed, across four benchmarks that separate perception from reasoning. Our study consists of four stages, each motivated by the findings of the previous one (\cref{tab:stages}). We first evaluate the interventions, conduct a fine-grained diagnosis of individual responses, introduce verified visual facts, and finally examine raw model outputs to test hypotheses derived from each intervention's underlying mechanism.
 
 Our main contributions are as follows:
 \begin{itemize}
-  \item We introduce a \textbf{fix/break diagnostic protocol} that integrates answer flips, first-error classification,
-        soundness of right answers, and a verified-facts test, with AI judges validated against human labels.
-  \item We demonstrate that aggregate accuracy conceals \textbf{substantial behavioural changes with limited reasoning
-        soundness}. Each intervention alters 60--100 answers per
-        benchmark, yet only 18\% of answer flips exhibit sound reasoning.
- \item We show that \textbf{visual perception is not the sole bottleneck}.
-        Even when provided with verified visual facts, the baseline resolves only 21\% of its previously incorrect responses, and none of the interventions improves the model's ability to utilize these facts.
-  \item We identify \textbf{method-specific behavioural signatures}
-        through judge-independent analysis. PAI overrides supplied
-        facts and conflates attributes in filtered counting, whereas
-        VCD exhibits effects only when its noise perturbations alter
-        the available visual evidence.
+    \item We introduce a \textbf{fine-grained diagnostic
+    framework} that examines answer-level transitions,
+    error sources, reasoning soundness, and visual
+    evidence utilization.
+
+    \item We reveal a \textbf{discrepancy between answer
+    accuracy and reasoning soundness}, showing that
+    improvements in accuracy do not necessarily reflect
+    more reliable visual reasoning.
+
+    \item We identify \textbf{misperception as the primary
+source of errors}. However, even with verified visual
+facts, \textbf{evidence utilization and reasoning
+remain challenging}.
+
+    \item We identify \textbf{method-specific behavioral
+    patterns} and demonstrate that strengthening visual
+    grounding alone may be insufficient to improve
+    evidence utilization.
 \end{itemize}
 
 \begin{table}[t]
@@ -530,29 +539,29 @@ particularly for VTI.
 These factors may limit the generalizability of our findings
 across model architectures and inference configurations.
 
+Additionally, our diagnostic framework relies on LLM-based
+judgments of written reasoning, which may not faithfully
+reflect the model's underlying reasoning process~\cite{unfaithful}.
+Although first-error classifications were validated against
+human annotations, reasoning soundness and evidence
+utilization assessments were not independently validated
+by human reviewers and may therefore be subject to
+potential judge biases.
 %-------------------------------------------------------------------------
 \section{Conclusion}
 \label{sec:conclusion}
 
 In this work, we systematically evaluate three training-free
 visual interventions, PAI, VCD, and VTI, on Qwen2.5-VL-7B-Instruct.
-Through a diagnostic framework that examines answer changes,
-error sources, and reasoning soundness, we reveal that
-aggregate accuracy can obscure substantial differences in
-how these interventions affect model behavior.
-Across the evaluated benchmarks, none of the methods
-consistently improves accuracy, and changes in answer
-correctness rarely reflect improvements in reasoning quality.
-
-Furthermore, our experiments with human-verified visual
-facts highlight the challenge of effectively utilizing
-visual evidence, even when accurate information is available.
-Our findings suggest that enhancing visual grounding alone
-may be insufficient to improve visual reasoning.
-Future research should explore interventions that facilitate
-both visual perception and evidence utilization, and adopt
-evaluation protocols that account for the reliability of
-the underlying reasoning process.
+Our diagnostic framework reveals that aggregate accuracy
+can obscure substantial changes in answer correctness
+and reasoning soundness. 
+Although misperception accounts for the majority of errors,
+providing human-verified visual facts resolves only a
+small fraction of the baseline failures.
+These findings highlight the importance of addressing both
+visual perception and evidence utilization, while evaluating
+interventions beyond aggregate accuracy.
 
 {
     \small
