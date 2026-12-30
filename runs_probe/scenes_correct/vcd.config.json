@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "model": {
+    "name": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "dtype": "bfloat16",
+    "min_pixels": 200704,
+    "max_pixels": 1003520
+  },
+  "prompt": "cot",
+  "decode": {
+    "max_new_tokens": 1024,
+    "batch_size": 8
+  },
+  "method": "vcd",
+  "params": {
+    "alpha": 1.0,
+    "beta": 0.1,
+    "noise_step": 500
+  }
+}

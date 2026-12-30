@@ -57,7 +57,7 @@ def generate(vlm, inputs, intervention, questions, item_ids, max_new_tokens):
         if contrast is not None:
             other = contrast.prefill() if tokens is None else contrast.step(tokens)
             logits = intervention.combine(logits, other)
-        tokens = logits.argmax(-1).masked_fill(done, vlm.pad_id)
+        tokens = intervention.choose(logits).argmax(-1).masked_fill(done, vlm.pad_id)
         steps.append(tokens)
         done |= torch.isin(tokens, eos)
         if done.all():

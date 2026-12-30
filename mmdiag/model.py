@@ -7,6 +7,9 @@ from .data import LETTERS
 INSTRUCTIONS = {
     'cot': 'Think step by step. First state the relevant facts you see in the image, then reason '
            'to the answer. End with a final line in exactly this format:\nAnswer: <{slot}>',
+    # Same request in other words: a harmless change that shows how unstable the answers are.
+    'cot_reworded': 'Reason step by step. Begin by listing the facts in the image that matter, then work out the '
+                    'answer. Finish with one last line in exactly this format:\nAnswer: <{slot}>',
     'direct': 'Reply with only one line in exactly this format:\nAnswer: <{slot}>',
 }
 
