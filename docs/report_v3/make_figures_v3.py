@@ -22,6 +22,7 @@ CTRL = '#a9a9a9'
 
 
 def save(fig, name):
+    os.makedirs(os.path.join(HERE, 'figures'), exist_ok=True)
     fig.savefig(os.path.join(HERE, 'figures', name), bbox_inches='tight', facecolor='white')
     plt.close(fig)
 
