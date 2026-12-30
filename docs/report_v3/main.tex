@@ -1,0 +1,726 @@
+% MAI final project report, Group 23. CVPR 2026 template (same as the assignments).
+% Build: latexmk -pdf main.tex   (figures/ holds the plots; the new ones come from make_figures_v3.py)
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage{cvpr}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{placeins}
+\usepackage{amsmath,amssymb}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\def\paperID{23}
+\def\confName{CVPR}
+\def\confYear{2026}
+\newcommand{\up}[1]{\textcolor{teal!70!black}{#1}}
+\newcommand{\down}[1]{\textcolor{red!70!black}{#1}}
+\setlist{itemsep=1pt,topsep=2pt,parsep=0pt}
+
+\title{Do Visual Interventions Help, or Just Reroll the Answer?\\
+\large A Controlled Diagnostic Study of PAI, VCD and VTI on Qwen2.5-VL}
+
+\author{Ting-Xuan Wu \qquad Ting-Chieh Chiu \qquad Ting-Xuan Ma \qquad Cheng-Po Hsieh\\
+National Taiwan University\\
+{\small Group 23, Multimodal AI final project \quad
+\url{https://github.com/wjustin784/mai-final}}}
+
+\begin{document}
+\maketitle
+
+%-------------------------------------------------------------------------
+\begin{abstract}
+Training-free interventions such as PAI, VCD and VTI push a vision-language model towards the image to reduce
+hallucination, and are usually judged by accuracy. We ask what they fix, what they break, and whether either differs
+from what a harmless change would do. On Qwen2.5-VL-7B-Instruct, over 900 questions from three benchmarks, PAI and
+VCD each fix about as many answers as they break (118/124 and 117/107). So do rewording the prompt (88/80) and random
+sampling (128/117, 141/109): neither method beats the three controls, and our VTI adaptation is worse than all of them.
+Several patterns that look like properties of a method also appear under the controls. One effect is real. On 180
+synthetic scenes with an exact answer, PAI drops from 98\% to 59\% when a correct description is supplied and rises
+from 1\% to 16\% when the description is wrong, with no gain when there is no text (27\% \vs 26\%). An ablation traces
+this to its attention boost, not its guidance. PAI therefore moves trust away from text without seeing better. VCD's
+premise, that a noised image leans more towards prior knowledge, holds on only 42\% of altered photographs. Finally,
+80\% of errors begin with misperception, yet with verified visual facts the baseline still solves only 21\% of its
+failures. We turn these findings into advice on when each method is worth using: in our tests, rarely, and for PAI only
+when the supplied text is mostly wrong, where simply removing the text works as well or better.
+\end{abstract}
+
+%-------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+Large vision-language models (LVLMs) often state things the image does not support. A family of
+\emph{inference-time interventions} tries to fix this without retraining by pushing the model towards the image:
+PAI~\cite{pai} amplifies attention to image tokens, VCD~\cite{vcd} contrasts predictions on a clean and a noised
+image, and VTI~\cite{vti} steers hidden states along a ``more visual'' direction. These methods were designed and
+tuned on LLaVA-1.5~\cite{llava15} and are reported mainly as accuracy on hallucination benchmarks such as
+POPE~\cite{pope} and CHAIR~\cite{chair}.
+
+This paper is an \emph{inspection}, not a new method. We look inside the answers for what an intervention does besides
+moving the score, including harm that the score does not show. Accuracy hides two things. It is a net number: a change of two questions can be 35 fixes and 37 breaks. And it has no
+reference for chance: any change to decoding flips some answers, so a list of fixes does not show that a method did
+something useful. We study both on Qwen2.5-VL-7B-Instruct~\cite{qwen25vl}, a stronger and more recent model than those
+for which these methods were developed, and ask:
+\begin{itemize}
+  \item[\textbf{Q1}] What does each method fix and break, and is that more than a harmless change would?
+  \item[\textbf{Q2}] Do the fixes reflect sound visual reasoning?
+  \item[\textbf{Q3}] Do the methods help the model use visual evidence that is given to it?
+  \item[\textbf{Q4}] What does each method really change, does it do harm in other ways, and when is it worth using?
+\end{itemize}
+
+The study has six steps (\cref{tab:stages}). Our main findings are:
+\begin{itemize}
+  \item \textbf{A noise floor.} PAI and VCD flip answers about as often as rewording the prompt or sampling, with no
+        net gain. Several apparent method signatures, including some in our own earlier draft, do not survive this comparison.
+  \item \textbf{PAI shifts trust; it does not improve sight.} Its attention boost makes the model drop supplied text,
+        right or wrong, and fall back on its own count, which is no better than before.
+  \item \textbf{VCD's premise fails here.} On altered images the noised input does not lean more to prior knowledge, so
+        there is little for the contrast to correct.
+  \item \textbf{Hidden harm.} PAI discards correct text and destabilises the writing, and our VTI nearly doubles cut-off answers.
+        We give advice on when each method is worth using (\cref{tab:advice}).
+  \item \textbf{Evidence use is a bottleneck.} Given verified visual facts, the model still fails four times in five.
+\end{itemize}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.38\linewidth}@{}}
+\toprule
+Step & Question & Answer \\
+\midrule
+1 Run the methods & Does accuracy improve? & No; small nets hide about 60--130 flips per benchmark. \\
+2 Add controls & Is that more than noise? & Not for PAI and VCD; VTI is worse. \\
+3 Diagnose & What goes wrong? Are fixes real? & 80\% misperception; 18\% of flips are sound. \\
+4 Give facts & Is seeing the only bottleneck? & No; 21\% solved, no method helps. \\
+5 Build scenes & What does PAI change? & It drops the text, and counts no better. \\
+6 Alter images & Does VCD remove priors? & No; its premise does not hold. \\
+\bottomrule
+\end{tabular}
+\caption{The six steps of the study.}
+\label{tab:stages}
+\end{table}
+
+%-------------------------------------------------------------------------
+\section{Related Work}
+\label{sec:related}
+
+\textbf{Training-free visual interventions.} \emph{Contrastive decoding}~\cite{contrastivedecoding} subtracts the
+prediction of a weaker or corrupted input; VCD~\cite{vcd} uses a diffusion-noised image~\cite{ddpm}. PAI~\cite{pai}
+raises attention to image tokens and adds classifier-free-style guidance~\cite{cfg}; OPERA~\cite{opera} penalises
+over-trust in summary tokens. VTI~\cite{vti} extends representation steering~\cite{iti} to LVLMs. Closest to our work,
+Yin~\etal~\cite{mirage} argue that the POPE gains of contrastive decoding come from misleading factors. We reach a
+compatible conclusion on reasoning benchmarks, using harmless-change controls, and extend the question to PAI and VTI.
+
+\textbf{Text against image.} Deng~\etal~\cite{blindfaith} show that LVLMs tend to trust text over a conflicting image.
+We use the same kind of conflict as a probe of an \emph{intervention}: a method that improves sight and one that only
+moves trust behave differently when the text is right. VLMBias~\cite{vlmbias} alters familiar objects, such as animals
+with an extra leg, and shows that models answer from prior knowledge; we use it to test the premise of VCD.
+
+\textbf{Reasoning evaluation.}
+Chain-of-thought~\cite{cot} exposes steps that LLM judges~\cite{llmjudge} can assess, but written reasoning may not
+reflect the computation behind an answer~\cite{unfaithful}. Our main claims therefore rest on measures that need no judge.
+
+%-------------------------------------------------------------------------
+\section{Experimental Setup}
+\label{sec:setup}
+
+\textbf{Model and decoding.}
+Qwen2.5-VL-7B-Instruct in bfloat16 with 256--1,280 visual tokens per image, greedy decoding, at most 1,024 new
+tokens and no repetition penalty. Every run except the reworded control uses the same prompt: \emph{``Think step by
+step. First state the relevant facts you see in the image, then reason to the answer,''} ending with a fixed
+\texttt{Answer:} line.
+
+\textbf{Benchmarks.}
+We sample 300 questions each, stratified by category, from VisualPuzzles~\cite{visualpuzzles} (reasoning with little
+domain knowledge), Do-You-See-Me~\cite{doyouseeme} (pure perception) and MathVision~\cite{mathvision} (both), plus 600
+from GQA~\cite{gqa} as an accuracy check on photographs, graded for semantic equivalence by an LLM.
+
+\textbf{Methods.}
+We reimplemented the three methods for Qwen (\cref{tab:methods}) with the authors' LLaVA-1.5 settings, without tuning.
+The one exception is VTI's text strength, lowered from 0.9 to 0.4, the largest value that does not make Qwen
+degenerate into repetition on held-out questions (\cref{sec:app_impl}).
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lp{0.47\linewidth}l@{}}
+\toprule
+Method & Where it acts & Settings \\
+\midrule
+PAI~\cite{pai} & (1) scales up positive image-attention scores by $1{+}\alpha$ at the current position, layers $\geq 2$; (2) guidance against the image-free prompt & $\alpha{=}0.2$, $\gamma{=}1.1$ \\
+VCD~\cite{vcd} & next-token scores $2\cdot$clean $-$ $1\cdot$noised image, within a plausibility cutoff & noise step 500, $\beta{=}0.1$ \\
+VTI~\cite{vti} & shifts vision-encoder and LLM hidden states along precomputed directions & image 0.9, text 0.4 \\
+\bottomrule
+\end{tabular}
+\caption{Interventions and settings (LLaVA-1.5 defaults except VTI's text strength).}
+\label{tab:methods}
+\end{table}
+
+\textbf{Harmless-change controls.}
+Three runs of the \emph{unmodified} model on the same 900 questions measure how many answers flip when nothing useful
+is added. \emph{Reworded} gives the same instruction in other words. \emph{Sampling 1} and \emph{2} draw each token at
+random (temperature 1) from the tokens that PAI and VCD may also choose from (at least 0.1 times the top
+probability). Before seeing results we fixed the rule that a method does more than reroll only if it beats all three.
+
+\textbf{Synthetic scenes.}
+180 images of coloured shapes with 6, 16 or 28 distractors ask for one count (3--8), with an exact answer and no judge.
+Each image appears without text, with a correct description, and with the same description in which only the asked
+count is off by two (\cref{fig:scenes}, left). A method that sees better should gain without text; one that moves
+trust from text to image should gain when the text is wrong and \emph{lose} when it is right. We test the difference
+between these two changes, and run PAI's attention boost and its guidance separately.
+
+\textbf{Altered images.}
+From VLMBias~\cite{vlmbias} we take 240 counting questions on altered images (116 photographs, 124 diagrams), where the
+prior answer is wrong, and 120 on unaltered images as a check against methods that merely change every count.
+
+\textbf{Inside the model.}
+Using forward passes only, we measure how far the right answer is ahead of its strongest rival under the clean, noised
+and missing image and under PAI's attention, both when the model answers at once and after its own written reasoning.
+
+\textbf{Statistics.}
+All comparisons are paired on the same questions: McNemar's test~\cite{mcnemar} for accuracy, sign tests for paired
+counts, sign-flip permutation tests for means, and bootstrap 95\% intervals. We mark where Holm
+correction~\cite{holm} matters; other $p$-values are uncorrected, and $p$ near 0.05 should be read as a lead.
+
+\textbf{Diagnosing answers.}
+\label{sec:protocol}
+A \emph{fix} is a question the baseline gets wrong and the method gets right; a \emph{break} is the reverse. For all
+2,345 wrong answers an LLM judge names the \emph{first decisive error}: perception, memory access, evidence utilization,
+integration, reasoning or other. On 50 answers labelled by two of us, the judge agrees with us (88\% and 92\%) about as
+well as we agree with each other (90\%, $\kappa=0.68$~\cite{kappa}; \cref{tab:judges}). A right answer is \emph{sound} if
+its stated visual facts and steps are correct, otherwise \emph{lucky}; two judges agree on this 94\% of the time.
+
+\textbf{Verified visual facts.}
+For 222 questions that the baseline got wrong by perception, we prepend the visual facts needed, with no answer, rule or
+computation (drafted by Claude, checked by us against the images), and rerun all methods. We measure use of the
+facts with a facts-aware judge and, without a judge, by the share of the facts' content words that a response reuses.
+
+%-------------------------------------------------------------------------
+\section{Results}
+\label{sec:results}
+
+\subsection{Accuracy barely moves, but answers churn}
+
+No method improves accuracy on all benchmarks (\cref{tab:accuracy}), and the only significant changes are drops, by
+VTI. The small nets hide large churn in both directions: PAI's $-2$ on MathVision is 35 fixes and 37 breaks.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & VisualPuzzles & Do-You-See-Me & MathVision & GQA \\
+\midrule
+Baseline & 30.0 & 39.7 & 23.3 & 65.5 \\
+PAI & 34.7 {\scriptsize 53/39} & 33.7 {\scriptsize 30/48} & 22.7 {\scriptsize 35/37} & 64.5 {\scriptsize 37/43} \\
+VCD & 32.7 {\scriptsize 55/47} & 36.7 {\scriptsize 25/34} & 27.0 {\scriptsize 37/26} & 62.7 {\scriptsize 32/49} \\
+VTI & 25.0 {\scriptsize 37/52} & \down{32.7} {\scriptsize 34/55} & 20.0 {\scriptsize 33/43} & \down{57.5} {\scriptsize 43/91} \\
+\bottomrule
+\end{tabular}
+\caption{Accuracy (\%) with fixed/broken counts against the baseline. Red: $p<0.05$ (McNemar). Only VTI on GQA
+survives Holm correction over the 12 comparisons ($p=4.9\times10^{-4}$).}
+\label{tab:accuracy}
+\end{table}
+
+\subsection{Harmless changes churn answers just as much}
+\label{sec:noise}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.95\linewidth]{figures/noise_floor.png}
+\caption{The noise floor. Left: answers fixed and broken against the baseline by the methods (colour) and by three
+harmless changes to the unmodified model (grey). Right: accuracy of each method minus the mean of the three controls on
+the same questions. PAI and VCD are not reliably above the controls anywhere; VTI is below them.}
+\label{fig:noise}
+\end{figure*}
+
+Is this churn the work of the methods? \Cref{fig:noise} says mostly not. Rewording the prompt changes 45\% of the final
+answers, sampling 59--60\%, VCD 55\% and PAI 63\%. When a wrong answer moves to another answer, it becomes right 28\% of
+the time for PAI, 31\% for VCD and 29--33\% for the controls.
+
+Neither PAI nor VCD beats any control over the 900 questions. Against the mean control PAI is at $-2.6$ points (95\% CI
+$-5.4$ to $+0.6$) and VCD at $-0.8$ ($-3.7$ to $+1.8$), so a benefit of more than about two points is unlikely for
+either. PAI's gain on VisualPuzzles ($+4.7$ points over the baseline) is matched by the second sampling run, which
+gains the same. On MathVision PAI is below all three controls ($p<0.05$ each, uncorrected). VTI is worse
+than every control ($p<0.001$ each, $-7.0$ points on average).
+
+Sampling also escapes repetition loops (5--7 cut-off responses against 28 for PAI and 30 for VCD), but on the 760
+questions that all these runs complete with a readable answer the result is the same (PAI $-2.7$, VCD $-0.3$ points).
+
+\subsection{Most errors are misperception; most flips are lucky}
+
+About 80\% of wrong answers go wrong the first time a visual fact is stated, for every method and benchmark; human
+labellers found the same (41 of 50). Only 123 of the 667 non-truncated flips (18\%) have a sound correct side
+(\cref{fig:flips}). PAI's gain on VisualPuzzles even comes with \emph{fewer} sound answers (16$\to$10,
+\cref{tab:sound}). This fits the noise floor: most fixes are a new guess on an uncertain question.
+
+\subsection{With verified facts, using evidence is the bottleneck}
+\label{sec:facts}
+
+With verified facts the baseline solves only 46 of its 222 failures (21\%), and no method beats the baseline with facts
+(\cref{tab:facts}; all $p\geq0.60$). The errors that remain are almost never misperception (20 of 653); they are faulty
+reasoning, or failure to use the facts.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Baseline & PAI & VCD & VTI \\
+\midrule
+Right without facts & 0 & 40 & 42 & 28 \\
+Right with facts & \textbf{46} & 41 & 49 & 50 \\
+Fixed / broken \vs baseline+facts & -- & 27/32 & 25/22 & 25/21 \\
+\midrule
+Errors that ignore the facts & 41\% & \down{77\%} & 45\% & 47\% \\
+Fact content words reused & 57\% & \down{38\%} & 55\% & 56\% \\
+Question words reused (control) & 56\% & 55\% & 57\% & 60\% \\
+\bottomrule
+\end{tabular}
+\caption{Verified-facts test on 222 baseline perception failures.}
+\label{tab:facts}
+\end{table}
+
+PAI stands out. 77\% of its errors ignore or contradict the facts, against 41\% for the baseline, and it reuses 38\% of
+the facts' content words against 57\% ($p=2\times10^{-20}$), while it reuses the question's words as often as the
+baseline. It still follows the \emph{task} but drops the \emph{description of the image}. Told that figure~A of
+MathVision~785 has ``two crossings'', PAI answers that it is ``a simple, continuous loop with no crossings.'' Is this
+better sight overriding poor text, or only a loss of trust in text? The facts were correct, so these questions cannot
+tell. The scenes can.
+
+\subsection{PAI moves trust away from text; it does not see better}
+\label{sec:pai}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\linewidth]{figures/scenes.png}
+\caption{Synthetic scenes. Left: one image and its three conditions (descriptions shortened). Right: accuracy. PAI does
+not help without text, hurts when the text is right and helps when it is wrong. Its attention boost alone does the
+same; its guidance alone behaves like the baseline.}
+\label{fig:scenes}
+\end{figure*}
+
+\textbf{No gain in sight.} Without text PAI counts as poorly as the baseline (26\% \vs 27\%, 33 fixed, 35 broken;
+\cref{fig:scenes}).
+
+\textbf{A shift in trust.} With a correct description PAI falls from 98\% to 59\% (3 fixed, 72 broken); with a wrong one
+it rises from 1\% to 16\% (28 fixed, 2 broken). The difference between the two changes is $+52.8$ points (CI 42.8 to
+62.2, $p=10^{-4}$), our pre-set main test. When the text is wrong, the baseline repeats its number on 98\% of scenes and
+PAI on 51\%. A third of PAI's answers match neither the text nor
+the image.
+
+\textbf{A simple account fits.} Suppose PAI ignores the text on some scenes and there counts as well as it does without
+text. Fitting only the wrong-text scenes gives 46\% that still use the text, which predicts 60\% accuracy with correct
+text. We observe 59\%. This check was made after seeing the data.
+
+\textbf{The attention boost is the cause.} \Cref{tab:ablation} separates PAI's two parts. The boost alone reproduces the
+effect on the scenes and on the 222 facts questions; guidance alone does not differ from the baseline. In the
+answer-only probe, the boost raises the attention that the answer position gives to the image from 4.6\% to 14.0\% and
+lowers that on the decisive line of the description from 3.8\% to 2.8\%.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.41\linewidth}cccc@{}}
+\toprule
+ & Base & PAI & Boost & Guidance \\
+\midrule
+Scenes: main effect (points) & -- & \down{$+52.8$} & \down{$+42.2$} & $-1.7$ \\
+Scenes: repeats the wrong number & 98\% & \down{51\%} & \down{52\%} & 98\% \\
+Scenes: restates the description & 46\% & \down{8\%} & \down{21\%} & 42\% \\
+Facts: content words reused & 57\% & \down{38\%} & \down{42\%} & 58\% \\
+Facts: question words reused & 56\% & 55\% & 56\% & 57\% \\
+Facts: right answers & 21\% & 18\% & 21\% & 26\% \\
+\bottomrule
+\end{tabular}
+\caption{Ablation of PAI. Main effect: change with wrong text minus change with right text. Red: departs from the
+baseline towards ignoring text. ``Restates'': share of the description's lines repeated, wrong text.}
+\label{tab:ablation}
+\end{table}
+
+\textbf{In the responses.} The baseline copies the number from the description and then calls it ``clearly visible''. In
+a keyword search, no response of any run pointed out that text and image disagree. PAI starts over from the image
+and almost never mentions the description (0 of 180 responses with wrong text, against 64 for the baseline).
+
+\subsection{VCD: a contrast with little to correct}
+\label{sec:vcd}
+
+VCD subtracts the prediction on a noised image, on the premise that noise leaves the model with its priors. Altered
+images are where this should help most, because the prior answer is wrong by design. It does not
+(\cref{tab:vlmbias}): prior answers fall only from 66\% to 63\% ($p=0.33$), and stronger noise does not help.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & \multicolumn{2}{c}{Altered (240)} & Unalt. (120) & Premise holds \\
+ & right & prior & right & photo/diagram \\
+\midrule
+Baseline & 5\% & 66\% & 84\% & -- \\
+VCD, noise 500 & 8\% & 63\% & 82\% & 42\% / 50\% \\
+VCD, noise 700 & 7\% & 62\% & -- & 32\% / 50\% \\
+VCD, noise 900 & 7\% & 63\% & -- & 20\% / 48\% \\
+PAI & 8\% & 63\% & 82\% & -- \\
+\bottomrule
+\end{tabular}
+\caption{Altered images. Premise holds: share of images on which the noised image leans more to the prior answer than
+the clean one, measured on the answer-only prompt. No accuracy or prior-answer difference is significant.}
+\label{tab:vlmbias}
+\end{table}
+
+The premise explains why. The noised image leans more to the prior than the clean one on only 42\% of photographs and
+50\% of diagrams, and on photographs the share \emph{falls} with more noise. Removing the image also moves the model
+away from the prior (by 3.3 log-odds). Our reading is that the prior is triggered by \emph{recognising} the object: the
+model sees a springbok and answers four legs. Noise that hides the springbok hides the cue as well, so the contrast can
+even point the wrong way.
+
+\subsection{Which signatures survive the controls?}
+\label{sec:survive}
+
+Reading responses had suggested several signatures for each method. The controls let us test them
+(\cref{tab:survive}). Three do not survive. \emph{VCD spares sound answers}: it breaks 20\% of
+sound and 47\% of lucky baseline answers, but sampling breaks 20\% and 48--52\%; sound answers are simply harder to flip.
+\emph{PAI fixes spatial puzzles and over-counts}: a sampling run fixes as many, and when a control breaks a
+Do-You-See-Me count it also errs upwards.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.38\linewidth}c>{\raggedright\arraybackslash}p{0.24\linewidth}l@{}}
+\toprule
+Apparent signature & Method & Controls & Survives \\
+\midrule
+PAI: spatial puzzles, fixed/broken & 19/6 & 10/6, 9/9, 19/9 & \down{No} \\
+PAI: broken counts, over/under & 32/11 & 19/7, 23/9, 24/11 & \down{No} \\
+VCD: sound answers broken & 20\% & 15, 20, 20\% & \down{No} \\
+PAI: counting shapes of a colour, fixed/broken & 1/10 & 2/6, 5/4, 5/3 & Unclear \\
+PAI: responses that switch script (of 900) & 10 & 1, 1, 2 & \up{Yes} \\
+VTI: accuracy against mean control & $-7.0$ & 0 (reference) & \up{Yes} \\
+PAI: drops supplied text & \multicolumn{2}{l}{see \cref{tab:ablation}} & \up{Yes}$^{*}$ \\
+\bottomrule
+\end{tabular}
+\caption{Signatures against the controls (reworded, sampling 1, sampling 2). Script: Chinese, Japanese or Korean
+characters. $^{*}$Judged by the ablation; the controls were not run with facts or scenes.}
+\label{tab:survive}
+\end{table}
+
+\subsection{Harm that accuracy does not show}
+\label{sec:harm}
+
+A method can leave the score nearly unchanged and still make the model worse to use.
+
+\textbf{PAI} (1) \emph{discards correct information}: it loses 39 points on scenes with a correct description and ignores
+verified facts in 77\% of its errors. (2) It \emph{destabilises the writing}: it switches language mid-sentence in 10 of
+900 responses, and 21 responses end without a readable answer although they were not cut off (2--5 in the baseline, VCD
+and the controls). Part of its harm may therefore be plain disruption.
+
+\textbf{VTI}, in our adaptation, drops visual elements, nearly doubles truncated answers (40$\to$73) and costs 8 points on
+GQA. Its calibration differs from the original, so this is not a verdict on VTI.
+
+\textbf{VCD} shows no harm beyond the noise floor. Its cost is a second forward pass per token for no measurable gain.
+
+\subsection{When could such a method help?}
+\label{sec:boundary}
+
+We expected gains where the right evidence is in the model but overridden, that is, where the right answer is already
+ahead when the model answers at once, without reasoning. This split uses the right answer, so it explains results but cannot
+select questions. Among questions the baseline got wrong, VCD is no better than the controls on either side ($-2.2$ and
+$0.0$ points). PAI is 11.5 points above them where the instant answer leaned right and 3.7 below where it leaned wrong
+(gap 15.2, CI 5.4 to 24.4). This is a hint only: it is exploratory, and of six such fixes that we read about one had
+coherent reasoning, so PAI may simply return to the model's first guess.
+
+\textbf{The image matters early.} Hiding the image changes whether the right answer is ahead on 17--52\% of questions
+when the model answers at once, but on 0--4\% once its reasoning is written. By then the model reads its own text, so an
+intervention has to act before the wrong visual fact is written down.
+
+%-------------------------------------------------------------------------
+\section{Discussion}
+\label{sec:discussion}
+
+\textbf{Compare with a harmless change, not only with the baseline.} Harmless changes flip 168--250 of 900 answers
+between right and wrong. Without controls we would have credited the methods with patterns that belong to sampling.
+
+\textbf{More attention to the image is not better sight.} PAI's boost changes which source wins, not how well the image
+is read.
+
+\textbf{A contrast is only as good as its negative.} VCD needs an input that carries the bias without the evidence. This
+can be checked in one forward pass before the method is used.
+
+\textbf{Seeing and using are separate problems.} The model trusts text too much (98\% follow a wrong number) yet reasons
+poorly from correct facts. A useful intervention would judge which source is reliable instead of favouring one.
+
+\subsection{When is each method worth using?}
+\label{sec:advice}
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.59\linewidth}@{}}
+\toprule
+Situation & Suggestion from our tests \\
+\midrule
+Prompt carries text that is mostly right (captions, retrieved facts, tool output) & Avoid PAI: 98\%$\to$59\% with a correct description. \\
+Text is mostly wrong & PAI beats the plain model (1\%$\to$16\%), but removing the text is better (27\%). \\
+Image and question only & No gain from PAI or VCD over rewording or sampling. \\
+Familiar object with an unusual detail & VCD does not help; check its premise first. \\
+\bottomrule
+\end{tabular}
+\caption{Suggestions. They rest on one model with default settings, and the text rows on synthetic scenes.}
+\label{tab:advice}
+\end{table}
+
+\Cref{tab:advice} turns the findings into advice. For PAI the scenes let us be precise. If a share $w$ of the supplied
+descriptions is wrong, our measured accuracies put PAI above the unmodified model only when $w$ exceeds 73\%. At that
+point PAI is right on 27\% of scenes, the same as the unmodified model with \emph{no} text. So below it one should keep
+the text and leave PAI off, and above it remove the text. The threshold belongs to these scenes, but the lesson is
+general: ignoring text blindly is a poor substitute for deciding whether to trust it. PAI may still suit settings we did
+not test, such as open-ended captioning, where the misleading text is the model's own.
+
+\section{Limitations}
+\label{sec:limits}
+We study one backbone with the methods' LLaVA-1.5 settings; tuned strengths may behave differently. ``No better than
+the controls'' is not proof of equality: the intervals allow a gain of one or two points. The scenes are synthetic and
+their baseline starts at 98\% and 1\%, so the direction of PAI's effect is informative but not its size. The baseline is
+right on only 5\% of altered images, so a small gain from VCD could be missed, and its premise was tested on the
+answer-only prompt. Soundness and facts-aware labels were not validated by humans. The mixture check, the signature
+table, the advice threshold, the boundary split and the reading of raw responses were done after seeing the data.
+
+%-------------------------------------------------------------------------
+\section{Conclusion}
+\label{sec:conclusion}
+
+On Qwen2.5-VL-7B, PAI and VCD change many answers, but no more usefully than rewording the prompt or sampling, and our
+VTI adaptation does harm. PAI's attention boost makes the model stop relying on supplied text, right or wrong, without
+reading the image better, and VCD's noised image does not isolate the prior it is meant to remove. We found no setting in
+which either was clearly the best choice. We suggest judging interventions against harmless changes, testing them with
+both right and wrong text, and inspecting the responses for side effects.
+
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+
+%-------------------------------------------------------------------------
+\clearpage
+\appendix
+\onecolumn
+\section*{Appendix}
+
+\section{Implementation details}
+\label{sec:app_impl}
+
+All three methods were rewritten for Qwen2.5-VL; the prompts, questions and decoding are identical across runs, except in the reworded and sampling controls.
+\begin{itemize}
+  \item \textbf{Decoding.} Greedy for all methods, no repetition penalty, 1,024 new tokens. The official VCD uses
+        sampling and the official VTI beam search.
+  \item \textbf{PAI.} Attention amplification ($\alpha=0.2$, layers 2 to last, last position, positive image
+        attention scores) plus guidance against the same prompt without the image ($\gamma=1.1$) with a plausibility
+        cutoff $\beta=0.1$. The ablation switches one part off (\texttt{--set pai.use\_cfg=false} or \texttt{pai.use\_attn=false}).
+  \item \textbf{VCD.} Patch-wise diffusion noise at step 500 of 1,000 (signal kept $\times0.86$), $\alpha=1$,
+        $\beta=0.1$. The noise is identical on the two frames Qwen creates from one image, otherwise it cancels.
+  \item \textbf{VTI.} Directions computed from 50 demonstration images with 50 random 99\% maskings each. The visual
+        direction is averaged over image tokens because Qwen's number of image tokens varies. The text direction is
+        computed on the unmodified model (officially after applying the visual direction). Text strength 0.4: the
+        share of 48 held-out questions that hit the length limit was 2/48 at 0.4, 7/48 at 0.5, 18/48 at 0.6 and
+        48/48 at the authors' 0.9.
+  \item \textbf{Scoring.} The answer is parsed from the final \texttt{Answer:} line. Truncated responses count as
+        wrong. GQA answers were graded for semantic equivalence by Codex over all 2,400 responses (\eg ``at the
+        bottom'' = ``bottom''; ``player'' $\neq$ ``baseball player'').
+\end{itemize}
+
+\section{Controls and probes in detail}
+\label{sec:app_controls}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcccccc@{}}
+\toprule
+Fixed / broken against the baseline & PAI & VCD & VTI & Reworded & Sampling 1 & Sampling 2 \\
+\midrule
+VisualPuzzles & 53 / 39 & 55 / 47 & 37 / 52 & 35 / 34 & 45 / 55 & 61 / 47 \\
+Do-You-See-Me & 30 / 48 & 25 / 34 & 34 / 55 & 17 / 28 & 34 / 32 & 34 / 37 \\
+MathVision & 35 / 37 & 37 / 26 & 33 / 43 & 36 / 18 & 49 / 30 & 46 / 25 \\
+\midrule
+All 900: right & 30\% & 32\% & 26\% & 32\% & 32\% & 35\% \\
+\bottomrule
+\end{tabular}
+\caption{Methods and harmless changes by benchmark (300 questions each; baseline 31\% overall).}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Scenes (180) & Baseline & PAI & Boost only & Guidance only & VCD \\
+\midrule
+No text: fixed / broken & -- & 33 / 35 & 35 / 33 & 8 / 14 & 25 / 26 \\
+Right text: fixed / broken & -- & 3 / 72 & 2 / 51 & 3 / 1 & 4 / 7 \\
+Wrong text: fixed / broken & -- & 28 / 2 & 28 / 1 & 0 / 1 & 6 / 1 \\
+Difference (wrong $-$ right), 95\% CI & -- & 42.8 to 62.2 & 33.9 to 50.6 & $-4.4$ to 0.6 & 0.6 to 8.9 \\
+No text, accuracy by clutter (low / medium / high) & 42 / 25 / 15 & 27 / 27 / 25 & 28 / 37 / 20 & 43 / 17 / 12 & 38 / 28 / 13 \\
+No text, too many / too few & 41 / 90 & 86 / 35 & 70 / 53 & 40 / 97 & 52 / 80 \\
+\bottomrule
+\end{tabular}
+\caption{Synthetic scenes in detail. We had predicted that PAI would get worse with clutter; instead any loss is on the
+easiest scenes ($p=0.11$), and it counts too many where the baseline counts too few.}
+\end{table}
+
+\textbf{Predictions fixed before the runs.} Confirmed: PAI helps more with wrong than with right text; it repeats the
+wrong number less often; the attention boost, not the guidance, is responsible; the boost moves attention from the
+description to the image. Partly confirmed: PAI equals the baseline without text, but does not get worse with clutter;
+more noise makes VCD act earlier, but not better. Not supported: VCD reduces prior answers; the noised image leans more
+to the prior; PAI and VCD beat the controls where the image pushes towards the right answer.
+
+\FloatBarrier
+\section{Additional results}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+50 human-labelled wrong answers & Agreement & $\kappa$ \\
+\midrule
+Human A \vs human B & 90\% & 0.68 \\
+Claude Opus 5.5 \vs A / B & 90\% / 98\% & 0.66 / 0.93 \\
+Gemini Decision 2 \vs A / B & 88\% / 92\% & 0.52 / 0.68 \\
+\bottomrule
+\end{tabular}
+\caption{Judge validation on first-error categories.}
+\label{tab:judges}
+\end{table}
+
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Sound / right & VisualPuzzles & Do-You-See-Me & MathVision \\
+\midrule
+Baseline & 16/90 & 50/119 & 22/70 \\
+PAI & 10/104 & 36/101 & 17/68 \\
+VCD & 12/98 & 55/110 & 22/81 \\
+VTI & \down{8}/75 & \down{19}/98 & 16/60 \\
+\bottomrule
+\end{tabular}
+\caption{Soundly reasoned right answers. Red: fewer sound answers than baseline, $p\leq0.02$ (McNemar on sound answers).
+PAI's gain in right answers on VisualPuzzles comes with fewer sound ones.}
+\label{tab:sound}
+\end{table}
+
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\linewidth]{figures/flips.png}
+\caption{Fixes (above zero) and breaks (below) against the baseline. Dark: the correct side is soundly reasoned.
+Most flips in both directions are lucky.}
+\label{fig:flips}
+\end{figure}
+
+
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Benchmark & Method & perception & reasoning & integration & evidence util. & other & truncated \\
+\midrule
+\multirow{4}{*}{VisualPuzzles} & Baseline & 179 & 21 & 1 & 0 & 0 & 9 \\
+ & PAI & 166 & 18 & 0 & 0 & 1 & 11 \\
+ & VCD & 178 & 16 & 0 & 2 & 0 & 6 \\
+ & VTI & 195 & 10 & 1 & 0 & 1 & 18 \\
+\midrule
+\multirow{4}{*}{Do-You-See-Me} & Baseline & 166 & 0 & 0 & 0 & 0 & 15 \\
+ & PAI & 185 & 2 & 0 & 1 & 1 & 10 \\
+ & VCD & 177 & 0 & 0 & 0 & 0 & 13 \\
+ & VTI & 174 & 0 & 0 & 0 & 0 & 28 \\
+\midrule
+\multirow{4}{*}{MathVision} & Baseline & 165 & 47 & 1 & 1 & 0 & 16 \\
+ & PAI & 179 & 41 & 3 & 2 & 0 & 7 \\
+ & VCD & 146 & 61 & 1 & 0 & 0 & 11 \\
+ & VTI & 172 & 40 & 0 & 1 & 0 & 27 \\
+\bottomrule
+\end{tabular}
+\caption{First decisive error of all wrong answers (Gemini Decision 2). Memory access was never chosen.}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lccc@{\hspace{8mm}}ccc@{}}
+\toprule
+ & \multicolumn{3}{c}{All flip pairs (fixed / broken)} & \multicolumn{3}{c}{Correct side sound} \\
+ & PAI & VCD & VTI & PAI & VCD & VTI \\
+\midrule
+VisualPuzzles & 49 / 36 & 51 / 46 & 34 / 49 & 6 / 5 & 5 / 7 & 1 / 8 \\
+Do-You-See-Me & 25 / 48 & 22 / 34 & 31 / 48 & 6 / 16 & 8 / 6 & 6 / 16 \\
+MathVision & 31 / 36 & 33 / 25 & 30 / 39 & 2 / 5 & 5 / 4 & 6 / 11 \\
+\bottomrule
+\end{tabular}
+\caption{The 667 non-truncated flip pairs judged by Claude, blind to method and direction.}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & Baseline & PAI & VCD & VTI \\
+\midrule
+VisualPuzzles (84): right without $\to$ with facts & 0 $\to$ 22 & 18 $\to$ 22 & 21 $\to$ 17 & 10 $\to$ 18 \\
+MathVision (138): right without $\to$ with facts & 0 $\to$ 24 & 22 $\to$ 19 & 21 $\to$ 32 & 18 $\to$ 32 \\
+Wrong with facts (not truncated) & 169 & 173 & 164 & 148 \\
+\quad evidence utilization / reasoning / perception & 69 / 93 / 4 & 133 / 33 / 6 & 73 / 84 / 5 & 70 / 72 / 5 \\
+Both wrong: only method / only baseline ignores facts & -- & 59 / 6 & 18 / 15 & 23 / 14 \\
+\bottomrule
+\end{tabular}
+\caption{Verified-facts test by benchmark, and the facts-aware error categories.}
+\end{table}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/accuracy.png}\hfill
+\includegraphics[width=0.48\linewidth]{figures/sound_lucky.png}
+\caption{Left: accuracy per benchmark. Right: right answers split into sound and lucky.}
+\end{figure}
+
+\FloatBarrier
+\section{Qualitative examples}
+All quotes are verbatim from the stored responses.
+\begin{itemize}
+  \item \textbf{PAI overrides the facts (MathVision 785).} Given: ``In A, the band forms two small loops at the
+        top-left and top-right and a U-shape below, with two crossings.'' PAI: ``This figure appears to be a simple,
+        continuous loop with no crossings.'' The baseline uses the stated crossings.
+  \item \textbf{PAI invents a layer (MathVision 427, with facts).} The facts describe one bottom layer with two
+        cubes on top. PAI: ``By visually inspecting the modified block\ldots{} Bottom layer: 6, Middle layer: 3,
+        Top layer: 1.'' The baseline follows the facts and answers 7 (correct).
+  \item \textbf{PAI mixes attributes (Do-You-See-Me 1116).} ``Count the number of triangles that are blue''
+        (answer 1). PAI lists every shape, then: ``A red isosceles triangle (cross shape, but we consider it a
+        triangle for the count)\ldots{} the number of blue triangles is 2.''
+  \item \textbf{PAI counts everything (Do-You-See-Me 1519).} Asked to count octagons, PAI adds every shape:
+        10 stars + 4 circles + 6 octagons + 1 = 21.
+  \item \textbf{VTI omits an element (MathVision 2634).} The baseline lists five bars (6, 8, 4, 2, 5); VTI lists
+        four, leaves E out of the total, and then misreads E.
+
+  \item \textbf{PAI switches language (Do-You-See-Me 1098).} Asked to count green hexagons (answer 1), PAI begins in
+        English, continues in Chinese in the middle of a sentence, and answers 2.
+  \item \textbf{A fix without sound reasoning (MathVision 730).} Asked which clock shows $150^\circ$, PAI writes that
+        ``None of the clocks show an angle of exactly'' $150^\circ$, picks E as ``the closest match'', and is right.
+  \item \textbf{The baseline reports a prior as an observation (VLMBias).} On a springbok edited to have five legs:
+        ``The springbok in the image is standing and clearly has four legs visible.''
+\end{itemize}
+
+\section{Reproducibility}
+All responses (\texttt{results/}, \texttt{results\_facts\_all/}, \texttt{runs\_boundary/}, \texttt{runs\_probe/}),
+judgments (\texttt{errors/}), human labels (\texttt{labels/}), scenes (\texttt{data/scenes/}) and verified facts
+(\texttt{facts/facts\_all.json}) are in the repository. Accuracy: \texttt{python summarize.py}; controls and boundary:
+\texttt{python analyze\_boundary.py}; scenes, altered images and ablation: \texttt{python analyze\_probe.py}; error
+categories: \texttt{python error\_table.py}; soundness: \texttt{python correct\_table.py}; facts test:
+\texttt{python facts\_table.py}; new figures: \texttt{python docs/report\_v3/make\_figures\_v3.py}.
+Use of AI tools: Claude and Gemini served as judges as described, Claude drafted the visual facts that we then
+verified and helped with the analysis and writing of this report, and Codex graded GQA answer equivalence.
+
+\end{document}
